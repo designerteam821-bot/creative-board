@@ -350,10 +350,10 @@ async function unlock(pw,quiet){
 const saved=localStorage.getItem('cb_pw');
 if(saved) unlock(saved,true).then(ok=>{if(!ok)localStorage.removeItem('cb_pw');});
 document.getElementById('gf').addEventListener('submit',async ev=>{
-  ev.preventDefault(); const pw=document.getElementById('pw').value, btn=document.getElementById('go');
+  ev.preventDefault(); const pw=document.getElementById('pw').value, btn=document.getElementById('go'), rem=document.getElementById('rem').checked;
   btn.textContent='Opening…'; document.getElementById('err').textContent='';
   const ok=await unlock(pw);
-  if(ok){ if(document.getElementById('rem').checked) localStorage.setItem('cb_pw',pw); }
+  if(ok){ if(rem) localStorage.setItem('cb_pw',pw); }
   else { btn.textContent='Open dashboard'; document.getElementById('err').textContent='Wrong password.'; }
 });
 })();
