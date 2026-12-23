@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Winning Creatives — All Brands</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#f7f6f2; --card:#ffffff; --ink:#17171a; --ink2:#55555c; --ink3:#8c8c93;
+    --rule:#e2e0d9; --win:#1f7a4d; --winbg:#e7f2ec; --lose:#b3261e; --losebg:#f8e9e7;
+    --fade:#9a6400; --fadebg:#f7efdf; --steady:#55555c;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--paper);color:var(--ink);font:14px/1.45 Inter,"Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+  .num{font-variant-numeric:tabular-nums}
+  header{border-bottom:1px solid var(--rule);background:var(--card)}
+  .bar{max-width:1320px;margin:0 auto;padding:18px 32px;display:flex;align-items:center;gap:20px}
+  .bar h1{white-space:nowrap;font:600 20px/1 Inter,"Segoe UI",sans-serif;letter-spacing:-.2px}
+  .bar h1 span{color:var(--ink3);font-weight:400}
+  .sample{white-space:nowrap;font-size:12px;color:var(--win);background:var(--winbg);padding:4px 8px;border-radius:2px}
+  .spacer{flex:1}
+  .seg{display:flex;border:1px solid var(--rule);border-radius:3px;overflow:hidden}
+  .seg button{border:0;background:none;padding:7px 12px;font:inherit;font-size:13px;color:var(--ink2);cursor:pointer;white-space:nowrap}
+  .seg button+button{border-left:1px solid var(--rule)}
+  .seg button.on{background:var(--ink);color:#fff}
+  label.sel{white-space:nowrap;font-size:12px;color:var(--ink3);display:flex;align-items:center;gap:8px}
+  select{font:inherit;font-size:13px;padding:6px 8px;border:1px solid var(--rule);border-radius:3px;background:#fff;color:var(--ink)}
+  main{max-width:1320px;margin:0 auto;padding:28px 32px 80px}
+
+  /* summary line */
+  .summary{display:grid;grid-template-columns:2.2fr 1fr 1fr 1fr 1fr;border-top:2px solid var(--ink);border-bottom:1px solid var(--rule);margin-bottom:36px}
+  .summary div{padding:14px 18px 16px 0}
+  .summary div+div{padding-left:18px;border-left:1px solid var(--rule)}
+  .summary small{display:block;font-size:12px;color:var(--ink3);margin-bottom:4px}
+  .summary b{font:600 26px/1.1 Inter,"Segoe UI",sans-serif}
+  .summary p{font-size:13px;color:var(--ink2);max-width:420px}
+
+  /* brand blocks */
+  .brand{background:var(--card);border:1px solid var(--rule);margin-bottom:22px}
+  .bhead{display:flex;align-items:baseline;gap:18px;padding:16px 20px;border-bottom:1px solid var(--rule)}
+  .bhead h2{font:600 18px/1.2 Inter,"Segoe UI",sans-serif}
+  .bhead .meta{font-size:13px;color:var(--ink3)}
+  .bhead .stats{margin-left:auto;display:flex;gap:26px;font-size:13px;color:var(--ink2)}
+  .bhead .stats b{color:var(--ink);font-weight:600}
+  .bhead button{border:1px solid var(--rule);background:#fff;font:inherit;font-size:12px;padding:5px 10px;border-radius:3px;cursor:pointer;color:var(--ink2)}
+  .bbody{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr)}
+  .podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;padding:18px 20px;border-right:1px solid var(--rule)}
+  .pc{cursor:pointer}
+  .pc .img{position:relative;aspect-ratio:4/5;background:#ddd center/cover no-repeat;border-radius:2px}
+  .pc .rank{position:absolute;top:8px;left:8px;background:var(--ink);color:#fff;font:600 12px/1 Inter,"Segoe UI",sans-serif;padding:5px 7px;border-radius:2px}
+  .pc .kind{position:absolute;bottom:8px;left:8px;background:rgba(0,0,0,.6);color:#fff;font-size:11px;padding:3px 6px;border-radius:2px}
+  .pc h3{font-size:13px;font-weight:600;margin:9px 0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pc .kpi{display:flex;justify-content:space-between;font-size:12px;color:var(--ink2)}
+  .pc .kpi b{font-size:15px;color:var(--ink)}
+  .pc:hover h3{text-decoration:underline}
+  .side{padding:14px 20px 16px}
+  .side h4{font-size:12px;font-weight:600;color:var(--ink3);margin:4px 0 8px}
+  .row{display:grid;grid-template-columns:34px 1fr auto auto;gap:10px;align-items:center;padding:7px 0;border-top:1px solid var(--rule);cursor:pointer;font-size:13px}
+  .row:first-of-type{border-top:0}
+  .row .t{width:34px;height:42px;background:#ddd center/cover;border-radius:2px}
+  .row .n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .row .n small{display:block;color:var(--ink3);font-size:11px}
+  .tag{font-size:11px;font-weight:600;padding:3px 6px;border-radius:2px;white-space:nowrap}
+  .tag.Winner{color:var(--win);background:var(--winbg)}
+  .tag.Losing{color:var(--lose);background:var(--losebg)}
+  .tag.Fading{color:var(--fade);background:var(--fadebg)}
+  .tag.Steady{color:var(--steady);background:#efefec}
+  .side .none{font-size:13px;color:var(--ink3);padding:6px 0}
+
+  /* full table (expanded) */
+  .full{border-top:1px solid var(--rule);display:none}
+  .brand.open .full{display:block}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th{text-align:right;font-weight:600;font-size:12px;color:var(--ink3);padding:10px 14px;border-bottom:1px solid var(--rule);white-space:nowrap}
+  th:nth-child(-n+2){text-align:left}
+  td{padding:8px 14px;border-bottom:1px solid var(--rule);text-align:right;white-space:nowrap}
+  td:nth-child(-n+2){text-align:left}
+  tbody tr{cursor:pointer}
+  tbody tr:hover{background:#faf9f6}
+  td .t{display:inline-block;width:30px;height:38px;background:#ddd center/cover;border-radius:2px;vertical-align:middle}
+
+  /* drawer */
+  .scrim{position:fixed;inset:0;background:rgba(20,20,24,.35);display:none}
+  .drawer{position:fixed;top:0;right:0;bottom:0;width:min(760px,96vw);background:var(--card);border-left:1px solid var(--rule);transform:translateX(100%);transition:transform .22s ease;overflow-y:auto}
+  body.dr .scrim{display:block} body.dr .drawer{transform:none}
+  .dwrap{display:grid;grid-template-columns:240px minmax(0,1fr);gap:26px;padding:26px 28px}
+  .dwrap video,.dwrap img{width:100%;border-radius:2px;background:#111;display:block}
+  .dclose{position:absolute;top:14px;right:16px;border:0;background:none;font-size:22px;cursor:pointer;color:var(--ink2)}
+  .dinfo h2{font:600 22px/1.2 Inter,"Segoe UI",sans-serif;margin:2px 0 4px;padding-right:30px}
+  .dinfo .sub{color:var(--ink3);font-size:13px;margin-bottom:16px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr 1fr;border-top:1px solid var(--rule)}
+  .grid2 div{padding:10px 0;border-bottom:1px solid var(--rule)}
+  .grid2 small{display:block;font-size:11px;color:var(--ink3)}
+  .grid2 b{font:600 18px/1.3 Inter,"Segoe UI",sans-serif}
+  .dinfo h4{font-size:12px;color:var(--ink3);font-weight:600;margin:20px 0 8px}
+  .why{font-size:13px;color:var(--ink2);background:var(--paper);padding:12px 14px;border-left:3px solid var(--ink)}
+  .ads td,.ads th{padding:7px 8px;text-align:left;white-space:normal}
+  .dinfo svg{width:100%;height:auto}
+  .file{font-size:12px;color:var(--ink2);word-break:break-all}
+
+  /* setup section */
+  .setup{margin-top:48px;border-top:2px solid var(--ink);padding-top:18px;display:grid;grid-template-columns:1fr 2fr;gap:40px}
+  .setup h2{font:600 20px/1.2 Inter,"Segoe UI",sans-serif}
+  .setup p.lead{font-size:13px;color:var(--ink2);margin-top:8px}
+  .steps{counter-reset:s}
+  .steps li{list-style:none;display:grid;grid-template-columns:28px 1fr auto;gap:12px;padding:12px 0;border-bottom:1px solid var(--rule);font-size:13px}
+  .steps li::before{counter-increment:s;content:counter(s);font:600 15px Inter,"Segoe UI",sans-serif}
+  .steps b{display:block;font-size:14px}
+  .steps span{color:var(--ink2)}
+  .st{font-size:11px;font-weight:600;padding:3px 7px;border-radius:2px;align-self:start}
+  .st.done{color:var(--win);background:var(--winbg)} .st.need{color:var(--fade);background:var(--fadebg)}
+  .noimg{display:flex;align-items:center;justify-content:center;color:var(--ink3);font-size:11px;background:#ebe9e3 !important}
+  .tag.Low{color:var(--ink3);background:#f1f0ec;font-weight:500}
+  .empty{padding:18px 20px;font-size:13px;color:var(--ink3)}
+  .copy{font-size:13px;color:var(--ink2);margin-top:10px}
+  .copy b{display:block;color:var(--ink);font-weight:600;margin-bottom:2px}
+  .ads a{color:var(--ink);text-decoration:underline}
+  .fx{font-size:12px;color:var(--ink3);margin-top:4px}
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <h1>Winning creatives <span>· all brands</span></h1>
+    <span class="sample">Live Meta data · pulled 23 Dec 2026</span>
+    <div class="spacer"></div>
+    <label class="sel">Brand <select id="brandSel"><option value="all">All brands</option></select></label>
+    <label class="sel">Rank by <select id="rankSel"><option value="cpr">Cost per result</option><option value="res">Most results</option></select></label>
+    <div class="seg" id="period"><button data-d="7">7 days</button><button data-d="30" class="on">30 days</button><button data-d="90">90 days</button></div>
+  </div>
+</header>
+
+<main>
+  <section class="summary" id="summary"></section>
+  <section id="brands"></section>
+
+  <section class="setup">
+    <div>
+      <h2>Status</h2>
+      <p class="lead">Numbers come straight from each brand's Meta ad account, read-only. Nothing in Meta is changed. Every ad that uses the same video or image is combined into one creative row, so "video 9" and "video 4" running the same file count as one.</p>
+    </div>
+    <ol class="steps">
+      <li><div><b>Meta connected (read-only)</b><span>14 brand ad accounts, ad-level spend, results, impressions and clicks for the last 7, 30 and 90 days.</span></div><em class="st done">Done</em></li>
+      <li><div><b>Ad → creative matching</b><span>Ads grouped by the exact video or image they run, across campaigns and ad sets.</span></div><em class="st done">Done</em></li>
+      <li><div><b>Accounts this login can't see</b><span>Ginger Bee Tea, Legacy Portable Restrooms, Merchant City Medical Group. The Business Manager admin needs to add the connected Meta user to these ad accounts.</span></div><em class="st need">Access needed</em></li>
+      <li><div><b>No spend in the last 90 days</b><span>Uplift Path, Remedia, PCS Lumberton. They appear here as soon as ads run.</span></div><em class="st need">Nothing to show</em></li>
+      <li><div><b>Daily refresh & hosting</b><span>Right now this is a snapshot from today. Next: an automatic daily pull and a shared link the team can open.</span></div><em class="st need">Decide</em></li>
+    </ol>
+  </section>
+</main>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer"><button class="dclose" id="dclose">×</button><div id="dbody"></div></aside>
+
+<script src="data.js"></script>
+<script>
+const META={
+  pcs:{name:"PCS",cur:"$"}, lifebridge:{name:"LifeBridge",cur:"$"}, hopes:{name:"Hopes",cur:"$"},
+  scalingcraft:{name:"ScalingCraft",cur:"$"}, coral:{name:"Coral",cur:"$",note:"Awareness campaign only, ranked by link clicks"},
+  i4i:{name:"Insurance4Implants",cur:"$"}, lcuc:{name:"LCUC",cur:"$"}, nmpcg:{name:"NMPCG",cur:"$"},
+  stealth:{name:"Stealth",cur:"€",fx:1.08}, postpixel:{name:"PostPixel",cur:"$"},
+  essential:{name:"Essential Supplements",cur:"A$",fx:0.65}, apex:{name:"Apex",cur:"$"},
+  cura:{name:"Cura",cur:"A$",fx:0.65}, soto:{name:"Soto Treasures",cur:"$"}
+};
+const UNIT={"Leads":"lead","Sign-ups":"sign-up","Link clicks":"link click","Purchases":"purchase","Trial sign-ups":"trial sign-up"};
+
+const $=s=>document.querySelector(s);
+let DAYS=30, RANK="cpr", BRAND="all", DATA=[];
+const fmt=(v,cur)=>isFinite(v)?cur+(v>=1000?(v/1000).toFixed(1)+"k":v.toFixed(v<100?2:0)):"—";
+
+function build(days){
+  const k="d"+days;
+  return Object.keys(LIVE).map(id=>{
+    const L=LIVE[id], M=META[id]||{name:id,cur:"$"}, goal=L.label, unit=UNIT[goal]||"result", roas=goal==="Purchases";
+    const cr=L.creatives.filter(c=>c.m[k]&&c.m[k][0]>0).map(c=>{
+      const [spend,res,impr,clicks,value]=c.m[k];
+      // trend: results per spend, last 2 weeks vs the weeks before (within the period)
+      const wk=c.wk.slice(-Math.max(2,Math.ceil(days/7)));
+      const a=wk.slice(0,-2), z=wk.slice(-2);
+      const rate=w=>{const s=w.reduce((x,r)=>x+r[1],0);return s?w.reduce((x,r)=>x+r[2],0)/s:null};
+      const ra=rate(a), rz=rate(z);
+      const trend = ra&&rz!=null ? (rz-ra)/ra : 0;
+      return {id:c.key,name:c.name||c.headline||"Untitled",kind:c.type,thumb:c.thumb,headline:c.headline,body:c.body,created:c.created,active:c.active,
+        spend,res,impr,clicks,value,cpr:res?spend/res:Infinity,trend,ads:c.ads,wk:c.wk};
+    });
+    const tSpend=cr.reduce((a,c)=>a+c.spend,0), tRes=cr.reduce((a,c)=>a+c.res,0), value=cr.reduce((a,c)=>a+c.value,0);
+    const avg=tRes?tSpend/tRes:Infinity;
+    cr.forEach(c=>{
+      // confidence-adjusted cost: blends in 3 results at the brand average, so a $19 / 3-lead test can't outrank a $790 / 69-lead proven ad
+      c.adj = isFinite(avg)? (c.spend+avg*3)/(c.res+3) : Infinity;
+      c.enough = c.res>=3 || (isFinite(avg) && c.spend>=avg*2);
+      if(c.res===0 && c.spend>avg*0.8 || c.res>0 && c.enough && c.adj>avg*1.4) c.status="Losing";
+      else if(!c.enough) c.status="Low";
+      else if(c.adj<=avg*0.85 && c.trend>-0.2) c.status="Winner";
+      else if(c.trend<=-0.2) c.status="Fading";
+      else c.status="Steady";
+    });
+    return {id,name:M.name,cur:M.cur,fx:M.fx||1,note:M.note,goal,unit,roas,cr,tSpend,tRes,avg,value,total:L.creatives.length};
+  });
+}
+const stLabel=s=>s==="Low"?"Too early":s;
+function sorted(cr){
+  const q=cr.filter(c=>c.enough&&c.res>0), rest=cr.filter(c=>!(c.enough&&c.res>0));
+  const f=RANK==="res"?(a,b)=>b.res-a.res||a.adj-b.adj:(a,b)=>a.adj-b.adj||b.res-a.res;
+  return [...q.sort(f),...rest.sort((a,b)=>b.res-a.res||b.spend-a.spend)];
+}
+function img(c,cls){return c.thumb?`<div class="${cls}" style="background-image:url('${c.thumb}')">`:`<div class="${cls} noimg">`}
+function spark(wk,w=420,h=60){
+  const pts0=wk.map(r=>r[2]?r[1]/r[2]:null), vals=pts0.filter(v=>v!=null);
+  if(vals.length<2) return `<div class="fx">Not enough weeks with results to draw a trend.</div>`;
+  const mx=Math.max(...vals), mn=Math.min(...vals);
+  const pts=pts0.map((v,i)=>v==null?null:[i/(pts0.length-1)*w, 4+((v-mn)/(mx-mn||1))*(h-8)]).filter(Boolean);
+  return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><polyline fill="none" stroke="#17171a" stroke-width="1.5" points="${pts.map(p=>p.join(",")).join(" ")}"/>${pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="2.5" fill="#17171a"/>`).join("")}</svg>
+   <div class="fx">${wk[0][0]} to ${wk[wk.length-1][0]} · higher line = more expensive · gaps = weeks with no results</div>`;
+}
+const esc=s=>(s||"").replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
+
+function render(){
+  DATA=build(DAYS);
+  const shown=BRAND==="all"?DATA:DATA.filter(b=>b.id===BRAND);
+  const all=shown.flatMap(b=>b.cr.map(c=>({...c,brand:b})));
+  const winners=all.filter(c=>c.status==="Winner").length, losing=all.filter(c=>c.status==="Losing");
+  const usd=v=>"$"+(v>=1000?(v/1000).toFixed(1)+"k":v.toFixed(0));
+  const wasted=losing.reduce((a,c)=>a+c.spend*c.brand.fx,0);
+  $("#summary").innerHTML=`
+    <div><small>Last ${DAYS} days · ${shown.length} brand${shown.length>1?"s":""} · ${all.length} creatives with spend</small>
+      <p>${winners} creatives are beating their brand's average cost per result. ${losing.length} are spending without paying off: about ${usd(wasted)} could move to the winners.</p></div>
+    <div><small>Ad spend (≈ USD)</small><b class="num">${usd(shown.reduce((a,b)=>a+b.tSpend*b.fx,0))}</b></div>
+    <div><small>Results</small><b class="num">${shown.reduce((a,b)=>a+b.tRes,0).toLocaleString()}</b></div>
+    <div><small>Winners</small><b class="num" style="color:var(--win)">${winners}</b></div>
+    <div><small>Losing (cut)</small><b class="num" style="color:var(--lose)">${losing.length}</b></div>`;
+
+  $("#brands").innerHTML=shown.map(b=>{
+    const m=v=>fmt(v,b.cur);
+    if(!b.cr.length) return `<article class="brand" data-b="${b.id}"><div class="bhead"><h2>${b.name}</h2><span class="meta">${b.total} creatives in 90 days</span></div>
+      <div class="empty">No ad spend in the last ${DAYS} days. Switch to 90 days to see its creatives.</div></article>`;
+    const s=sorted(b.cr), top=s.filter(c=>c.enough&&c.res>0).slice(0,3);
+    const flags=b.cr.filter(c=>c.status==="Losing"||c.status==="Fading").sort((x,y)=>y.spend-x.spend);
+    const row=(c,label)=>`<div class="row" data-c="${b.id}|${c.id}">${img(c,"t")}</div>
+      <div class="n">${esc(c.name)}<small class="num">${m(c.spend)} spent · ${c.res} ${b.goal.toLowerCase()} · ${m(c.cpr)} / ${b.unit}</small></div>
+      <span class="tag ${c.status}">${label||stLabel(c.status)}</span><span></span></div>`;
+    const rest=s.filter(c=>!top.includes(c)&&c.status!=="Losing"&&c.status!=="Fading"&&c.status!=="Low");
+    return `<article class="brand ${BRAND!=="all"?"open":""}" data-b="${b.id}">
+      <div class="bhead"><h2>${b.name}</h2><span class="meta">${b.cr.length} creatives running · goal: ${b.goal}${b.note?" · "+b.note:""}</span>
+        <div class="stats"><span>Spend <b class="num">${m(b.tSpend)}</b></span><span>${b.goal} <b class="num">${Math.round(b.tRes).toLocaleString()}</b></span>
+        <span>Avg cost / ${b.unit} <b class="num">${m(b.avg)}</b></span>${b.roas?`<span>ROAS <b class="num">${(b.value/b.tSpend).toFixed(2)}x</b></span>`:""}</div>
+        <button data-tog="${b.id}">${BRAND!=="all"?"Hide list":"See all"}</button></div>
+      <div class="bbody">
+        <div class="podium">${top.length?top.map((c,i)=>`
+          <div class="pc" data-c="${b.id}|${c.id}">
+            ${img(c,"img")}<span class="rank">#${i+1}</span><span class="kind">${c.kind}</span>${c.thumb?"":"No preview"}</div>
+            <h3 title="${esc(c.name)}">${esc(c.name)}</h3>
+            <div class="kpi"><span><b class="num">${m(c.cpr)}</b> / ${b.unit}</span><span class="num">${Math.round(c.res)} ${b.goal.toLowerCase()}</span></div>
+            <div class="kpi" style="margin-top:3px"><span class="num">${m(c.spend)} spent</span><span class="tag ${c.status}">${stLabel(c.status)}</span></div>
+          </div>`).join(""):`<div class="empty" style="grid-column:1/-1;padding:0">No creative has enough results in this period to rank yet.</div>`}</div>
+        <div class="side">
+          <h4>Needs attention</h4>${flags.length?flags.slice(0,4).map(c=>row(c,c.status==="Losing"?"Cut":"Refresh")).join("")
+            :`<div class="none">Nothing to cut. Every creative is at or near the brand average.</div>`}
+          ${rest.length?`<h4 style="margin-top:16px">Rest of the ranking</h4>${rest.slice(0,4).map(c=>row(c)).join("")}`:""}
+        </div>
+      </div>
+      <div class="full"><table><thead><tr><th>#</th><th>Creative</th><th>Spend</th><th>${b.goal}</th><th>Cost / ${b.unit}</th>${b.roas?"<th>ROAS</th>":""}<th>CTR</th><th>Impr.</th><th>Trend</th><th>Running in</th><th>Status</th></tr></thead>
+      <tbody>${s.map((c,i)=>`<tr data-c="${b.id}|${c.id}"><td class="num">${i+1}</td><td>${c.thumb?`<span class="t" style="background-image:url('${c.thumb}')"></span>`:`<span class="t"></span>`}&nbsp; ${esc(c.name)}</td>
+        <td class="num">${m(c.spend)}</td><td class="num">${Math.round(c.res)}</td><td class="num"><b>${m(c.cpr)}</b></td>${b.roas?`<td class="num">${c.spend?(c.value/c.spend).toFixed(2)+"x":"—"}</td>`:""}
+        <td class="num">${c.impr?(c.clicks/c.impr*100).toFixed(2)+"%":"—"}</td><td class="num">${(c.impr/1000).toFixed(1)}k</td>
+        <td class="num" style="color:${c.trend>=0?"var(--win)":"var(--lose)"}">${c.trend?(c.trend>0?"▲":"▼")+" "+Math.min(999,Math.abs(c.trend*100)).toFixed(0)+"%":"—"}</td>
+        <td class="num">${c.ads.length} ad${c.ads.length>1?"s":""}</td><td><span class="tag ${c.status}">${stLabel(c.status)}</span></td></tr>`).join("")}</tbody></table></div>
+    </article>`}).join("");
+}
+
+function openDrawer(bid,cid){
+  const b=DATA.find(x=>x.id===bid); if(!b) return; const c=b.cr.find(x=>x.id===cid); if(!c) return;
+  const m=v=>fmt(v,b.cur), rank=sorted(b.cr).indexOf(c)+1, vs=(b.avg-c.cpr)/b.avg;
+  const why=c.status==="Winner"?`Gets a ${b.unit} for ${m(c.cpr)}, ${Math.round(vs*100)}% cheaper than the ${b.name} average (${m(b.avg)}). Give it more budget, and make new versions in the same style.`
+    :c.status==="Losing"?(c.res?`Spent ${m(c.spend)} for ${Math.round(c.res)} ${b.goal.toLowerCase()}. That's ${Math.round(-vs*100)}% more expensive than the brand average. Pause it and move the budget to #1.`
+      :`Spent ${m(c.spend)} with no ${b.goal.toLowerCase()} yet, more than the brand pays for one on average. Pause it and move the budget to #1.`)
+    :c.status==="Fading"?`It was working, but it's getting fewer ${b.goal.toLowerCase()} per ${b.cur} in the last two weeks (down ${Math.abs(Math.round(c.trend*100))}%). The audience is tiring of it. Make a fresh cut.`
+    :c.status==="Low"?`Only ${m(c.spend)} spent so far. Too early to judge. Let it run before deciding.`
+    :`Close to the brand average. Keep it running; no action needed.`;
+  const media=c.thumb?`<img src="${c.thumb}">`:`<div class="noimg" style="aspect-ratio:4/5;border-radius:2px">No preview</div>`;
+  const live=c.ads.filter(a=>a.status==="ACTIVE").length;
+  $("#dbody").innerHTML=`<div class="dwrap"><div>${media}
+      ${c.ads[0]&&c.ads[0].link?`<p class="file" style="margin-top:10px"><a href="${c.ads[0].link}" target="_blank" rel="noopener">Open the ad preview in Facebook ↗</a></p>`:""}
+      ${c.headline||c.body?`<div class="copy">${c.headline?`<b>${esc(c.headline)}</b>`:""}${esc(c.body)}</div>`:""}</div>
+    <div class="dinfo"><div class="sub">${b.name} · rank #${rank} of ${b.cr.length} · last ${DAYS} days · ${c.kind} · first used ${c.created||"—"}</div><h2>${esc(c.name)}</h2>
+      <span class="tag ${c.status}">${stLabel(c.status)}</span>
+      <div class="grid2" style="margin-top:14px">
+        <div><small>Cost / ${b.unit}</small><b class="num">${m(c.cpr)}</b></div>
+        <div><small>${b.goal}</small><b class="num">${Math.round(c.res)}</b></div>
+        <div><small>Spend</small><b class="num">${m(c.spend)}</b></div>
+        <div><small>Impressions</small><b class="num">${c.impr.toLocaleString()}</b></div>
+        <div><small>CTR (link)</small><b class="num">${c.impr?(c.clicks/c.impr*100).toFixed(2)+"%":"—"}</b></div>
+        <div><small>${b.roas?"ROAS":"Brand avg / "+b.unit}</small><b class="num">${b.roas?(c.spend?(c.value/c.spend).toFixed(2)+"x":"—"):m(b.avg)}</b></div>
+      </div>
+      <h4>What to do</h4><div class="why">${why}</div>
+      <h4>Cost per ${b.unit}, week by week (last 90 days, lower is better)</h4>${spark(c.wk)}
+      <h4>Where it runs in Meta: ${c.ads.length} ad${c.ads.length>1?"s":""}, ${live} active, combined into this one row (spend and ${b.goal.toLowerCase()} are 90-day totals)</h4>
+      <table class="ads"><thead><tr><th>Ad name in Meta</th><th>Ad set</th><th>Campaign</th><th>Status</th><th>Spend</th><th>${b.goal}</th><th></th></tr></thead>
+      <tbody>${[...c.ads].sort((x,y)=>y.spend-x.spend).map(a=>`<tr><td>${esc(a.name)}</td><td>${esc(a.adset)}</td><td>${esc(a.campaign)}</td><td>${a.status==="ACTIVE"?"Active":"Off"}</td>
+        <td class="num">${m(a.spend)}</td><td class="num">${Math.round(a.res)}</td><td>${a.link?`<a href="${a.link}" target="_blank" rel="noopener">Preview</a>`:""}</td></tr>`).join("")}</tbody></table>
+    </div></div>`;
+  document.body.classList.add("dr");
+}
+const close=()=>{document.body.classList.remove("dr");$("#dbody").innerHTML=""};
+
+Object.keys(LIVE).forEach(id=>$("#brandSel").insertAdjacentHTML("beforeend",`<option value="${id}">${(META[id]||{name:id}).name}</option>`));
+$("#brandSel").onchange=e=>{BRAND=e.target.value;render()};
+$("#rankSel").onchange=e=>{RANK=e.target.value;render()};
+$("#period").onclick=e=>{const d=e.target.dataset.d;if(!d)return;DAYS=+d;document.querySelectorAll("#period button").forEach(x=>x.classList.toggle("on",x===e.target));render()};
+document.addEventListener("click",e=>{
+  if(e.target.closest("a"))return;
+  const t=e.target.closest("[data-tog]"); if(t){const a=t.closest(".brand");a.classList.toggle("open");t.textContent=a.classList.contains("open")?"Hide list":"See all";return}
+  const c=e.target.closest("[data-c]"); if(c){const [b,id]=c.dataset.c.split("|");openDrawer(b,id)}
+});
+$("#scrim").onclick=close; $("#dclose").onclick=close; document.addEventListener("keydown",e=>e.key==="Escape"&&close());
+render();
+if(location.hash.startsWith('#c=')){const [b,id]=decodeURIComponent(location.hash.slice(3)).split('|');openDrawer(b,id)}
+</script>
+</body>
+</html>
