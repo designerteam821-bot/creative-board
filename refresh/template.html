@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Creative Team Dashboard · Creative Performance Dashboard</title>
+<meta name="data-pulled" content="pulled 24 Dec 2026">
+<title>Meta Dashboard</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -533,36 +534,86 @@ td.t-spark{text-align:center;width:92px}
   .home-mark{width:24px;height:24px;flex-basis:24px}
 }
 
-/* ---------- Status tag guide (v5) ---------- */
-.tag-guide{background:var(--card);border:1px solid var(--rule);border-radius:14px;color:var(--ink2)}
-.tag-guide>summary{list-style:none;display:flex;align-items:center;gap:10px;padding:12px 16px;cursor:pointer;border-radius:14px;user-select:none}
-.tag-guide>summary::-webkit-details-marker{display:none}
-.tag-guide>summary:focus-visible{outline:2px solid var(--ink2);outline-offset:2px}
-.tg-q{width:20px;height:20px;flex:0 0 20px;border-radius:999px;border:1px solid var(--rule2);display:inline-flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:600;color:var(--ink2);background:var(--card2)}
-.tg-title{font-size:13.5px;font-weight:600;color:var(--ink);letter-spacing:-0.01em}
-.tg-sub{font-size:12px;color:var(--ink3)}
-.tg-mini{margin-left:auto;display:inline-flex;gap:4px}
-.tg-mini i{width:8px;height:8px;border-radius:999px;display:inline-block}
-.tg-chev{display:inline-flex;color:var(--ink3);transition:transform .18s;margin-left:6px}
-.tag-guide[open] .tg-chev{transform:rotate(180deg)}
-.tg-body{padding:0 16px 14px}
-.tg-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
-.tg-item{border:1px solid var(--rule);border-radius:11px;padding:11px 12px;background:var(--card2);min-width:0}
-.tg-item .pill{margin-bottom:8px}
-.tg-item p{font-size:12px;line-height:1.5;color:var(--ink2);margin:0}
-.tg-item p b{color:var(--ink);font-weight:600}
-.tg-act{display:block;margin-top:5px;color:var(--ink3)}
-.tg-note{margin:10px 2px 0;font-size:11.5px;line-height:1.45;color:var(--ink3)}
-main:has(#allBrandsBtn:not([hidden])){gap:16px}
-@media(max-width:1080px){.tg-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:760px){
-  .tg-grid{grid-template-columns:1fr;gap:8px}
-  .tg-item{padding:10px 12px}
-  .tag-guide>summary{padding:11px 14px;flex-wrap:wrap;gap:8px}
-  .tg-sub{display:none}
-  .tg-body{padding:0 12px 12px}
-}
+/* ---------- v5: Meta Dashboard hierarchy, filters & clean placeholders ---------- */
+.kpi-lbl[title],.b-stat span[title]{cursor:help;text-decoration:underline dotted var(--rule2);text-underline-offset:3px}
+.thumb-box.noimg,.mini-thumb.noimg,.t-thumb.noimg,.h-thumb.noimg,.d-thumb.noimg{background:var(--card2);border:1px dashed var(--rule2)}
+.thumb-box.noimg .noimg-ph{color:var(--ink3);font-weight:500;letter-spacing:0.01em}
+.thumb-box.noimg .np-ico{width:34px;height:34px;border-radius:10px;background:var(--card);border:1px solid var(--rule);display:inline-flex;align-items:center;justify-content:center;color:var(--ink2)}
+.thumb-box.noimg .np-txt{font-size:11.5px;color:var(--ink3)}
 
+/* Hierarchy & Creative toolbar inside .full-wrap */
+.hier-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-top:16px}
+.hier-left{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.hier-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.view-seg{display:inline-flex;background:var(--card2);border:1px solid var(--rule2);border-radius:9px;padding:2px}
+.view-seg button{background:transparent;border:0;color:var(--ink2);font-family:inherit;font-size:12px;font-weight:500;padding:5px 11px;border-radius:7px;cursor:pointer;transition:background .15s,color .15s}
+.view-seg button:hover{color:var(--ink)}
+.view-seg button.on{background:var(--ink);color:var(--paper);font-weight:600}
+.hier-counts{font-size:12px;color:var(--ink2);font-variant-numeric:tabular-nums}
+.hier-note{font-size:11.5px;color:var(--ink3);background:var(--card2);border:1px solid var(--rule);padding:2px 8px;border-radius:999px}
+.flt-group{display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap}
+.flt-btn{background:var(--card2);border:1px solid var(--rule);color:var(--ink2);font-family:inherit;font-size:11.5px;font-weight:500;padding:5px 9px;border-radius:999px;cursor:pointer;transition:border-color .15s,background .15s,color .15s;white-space:nowrap}
+.flt-btn:hover{border-color:var(--rule2);color:var(--ink)}
+.flt-btn.on{background:var(--ink);color:var(--paper);border-color:var(--ink);font-weight:600}
+.act-tog{display:inline-flex;align-items:center;gap:6px;background:var(--card2);border:1px solid var(--rule2);color:var(--ink2);font-family:inherit;font-size:11.5px;font-weight:500;padding:5px 10px;border-radius:999px;cursor:pointer;transition:border-color .15s,background .15s,color .15s;white-space:nowrap}
+.act-tog:hover{color:var(--ink);border-color:var(--hover)}
+.act-tog .at-dot{width:7px;height:7px;border-radius:50%;background:var(--ink3);transition:background .15s}
+.act-tog.on{background:var(--winbg);border-color:var(--winbd);color:var(--win);font-weight:600}
+.act-tog.on .at-dot{background:var(--win)}
+.exp-btn{background:transparent;border:1px solid var(--rule);color:var(--ink3);font-family:inherit;font-size:11.5px;font-weight:500;padding:5px 9px;border-radius:8px;cursor:pointer;transition:color .15s,border-color .15s}
+.exp-btn:hover{color:var(--ink);border-color:var(--rule2)}
+
+/* Meta Ads Manager-style hierarchy table */
+table.hier{width:100%;border-collapse:collapse;font-size:13px;min-width:740px}
+table.hier thead th{background:var(--card2);color:var(--ink3);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.04em;text-align:left;padding:10px 14px;border-bottom:1px solid var(--rule);white-space:nowrap}
+table.hier thead th.r{text-align:right}
+table.hier tbody tr{border-bottom:1px solid var(--rule);transition:background .12s}
+table.hier tbody tr:last-child{border-bottom:0}
+table.hier tbody td{padding:10px 14px;vertical-align:middle}
+table.hier tbody td.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.h-camp{background:var(--card);cursor:pointer}
+tr.h-camp:hover{background:var(--hoverbg)}
+tr.h-adset{background:rgba(128,136,154,0.035);cursor:pointer}
+tr.h-adset:hover{background:var(--hoverbg)}
+tr.h-ad{background:transparent;cursor:pointer}
+tr.h-ad:hover{background:var(--hoverbg2)}
+.h-cell{display:flex;align-items:center;gap:9px;min-width:0}
+.h-indent-1{padding-left:24px;position:relative}
+.h-indent-1::before{content:"";position:absolute;left:10px;top:-10px;bottom:-10px;width:1px;background:var(--rule)}
+.h-indent-2{padding-left:48px;position:relative}
+.h-indent-2::before{content:"";position:absolute;left:10px;top:-10px;bottom:-10px;width:1px;background:var(--rule)}
+.h-indent-2::after{content:"";position:absolute;left:34px;top:-10px;bottom:-10px;width:1px;background:var(--rule)}
+.h-chev{width:16px;height:16px;flex:0 0 16px;display:inline-flex;align-items:center;justify-content:center;color:var(--ink3);font-size:11px;transition:transform .15s}
+.h-chev.open{transform:rotate(90deg);color:var(--ink)}
+.sdot{width:8px;height:8px;border-radius:50%;flex:0 0 8px}
+.sdot-on{background:var(--win)}
+.sdot-mix{background:var(--fade)}
+.sdot-off{background:var(--low);opacity:0.65}
+.h-meta{min-width:0;flex:1}
+.h-name{font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:460px}
+tr.h-adset .h-name{font-weight:500;font-size:12.5px}
+tr.h-ad .h-name{font-weight:500;font-size:12.5px;color:var(--ink)}
+.h-sub{font-size:11.5px;color:var(--ink3);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.h-thumb{width:32px;height:32px;border-radius:7px;overflow:hidden;flex:0 0 32px;background:var(--thumb);position:relative;display:flex;align-items:center;justify-content:center}
+.h-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.h-thumb .noimg-ph{display:none;align-items:center;justify-content:center;color:var(--ink3)}
+.h-thumb .noimg-ph svg{width:14px;height:14px}
+.h-thumb.noimg .noimg-ph{display:flex}
+.h-ad-tag{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:500;padding:1px 6px;border-radius:999px;margin-left:6px;vertical-align:middle}
+.h-ad-on{background:var(--winbg);color:var(--win)}
+.h-ad-off{background:var(--lowbg);color:var(--low)}
+.hier-empty{padding:28px 16px;text-align:center;color:var(--ink3);font-size:13px}
+.pill-Zero{background:var(--losebg);color:var(--lose);border-color:var(--losebd)}
+.pill-Working{background:var(--winbg);color:var(--win);border-color:var(--winbd)}
+.pill-Mixed{background:var(--fadebg);color:var(--fade);border-color:var(--fadebd)}
+.pill-NotWorking{background:var(--losebg);color:var(--lose);border-color:var(--losebd)}
+.pill-Review{background:var(--fadebg);color:var(--fade);border-color:var(--fadebd)}
+main:has(#allBrandsBtn:not([hidden])){gap:16px}
+@media(max-width:760px){
+  .hier-bar{flex-direction:column;align-items:stretch;gap:10px}
+  .hier-left,.hier-right{width:100%;justify-content:flex-start}
+  .h-name{max-width:220px}
+}
 </style>
 <script>
 try{var t=localStorage.getItem("cb_theme");document.documentElement.setAttribute("data-theme",t==="light"?"light":"dark");}catch(e){document.documentElement.setAttribute("data-theme","dark");}
@@ -572,11 +623,10 @@ try{var t=localStorage.getItem("cb_theme");document.documentElement.setAttribute
 <header>
   <div class="bar">
     <div class="title-wrap">
-      <button type="button" class="home-lockup" id="homeBtn" aria-label="Go to Creative Team Dashboard overview" title="Back to overview">
+      <button type="button" class="home-lockup" id="homeBtn" aria-label="Go to Meta Dashboard overview" title="Back to overview">
         <span class="home-mark" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><rect x="3.5" y="13.5" width="3.8" height="7" rx="1.6" fill="currentColor" opacity="0.45"/><rect x="10.1" y="9.5" width="3.8" height="11" rx="1.6" fill="currentColor" opacity="0.78"/><rect x="16.7" y="6.5" width="3.8" height="14" rx="1.6" fill="currentColor"/><circle cx="18.6" cy="3.6" r="2.1" fill="#7aa2ff"/></svg></span>
-        <h1>Creative Team Dashboard</h1>
+        <h1>Meta Dashboard</h1>
       </button>
-      <span class="live-pill"><span class="live-dot" aria-hidden="true"></span><span>Live Meta data · pulled 24 Dec 2026</span></span>
     </div>
     <div class="controls">
       <label class="ctrl-group">
@@ -587,21 +637,26 @@ try{var t=localStorage.getItem("cb_theme");document.documentElement.setAttribute
         </span>
       </label>
       <label class="ctrl-group">
-        <span class="ctrl-lbl">Rank by</span>
+        <span class="ctrl-lbl">Sort by</span>
         <span class="sel-wrap">
-          <select id="rankSel" aria-label="Rank creatives by">
-            <option value="cpr">Cost per result</option>
-            <option value="res">Results</option>
+          <select id="rankSel" aria-label="Sort by">
+            <option value="cpr">Best cost</option>
+            <option value="res">Most results</option>
           </select>
           <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>
         </span>
       </label>
-      <div class="period-theme"><div class="seg" id="period" role="group" aria-label="Time period">
-        <button type="button" data-d="7">7d</button>
-        <button type="button" data-d="30" class="on">30d</button>
-        <button type="button" data-d="90">90d</button>
+      <div class="period-theme">
+        <div class="ctrl-group">
+          <span class="ctrl-lbl">Days</span>
+          <div class="seg" id="period" role="group" aria-label="Time period">
+            <button type="button" data-d="7">7d</button>
+            <button type="button" data-d="30" class="on">30d</button>
+            <button type="button" data-d="90">90d</button>
+          </div>
+        </div>
+        <button type="button" class="theme-tog" id="themeTog" aria-label="Switch to light theme" title="Switch to light theme" aria-pressed="false"><svg class="i-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg><svg class="i-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
       </div>
-      <button type="button" class="theme-tog" id="themeTog" aria-label="Switch to light theme" title="Switch to light theme" aria-pressed="false"><svg class="i-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg><svg class="i-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button></div>
     </div>
   </div>
 </header>
@@ -609,25 +664,7 @@ try{var t=localStorage.getItem("cb_theme");document.documentElement.setAttribute
 <main>
   <button type="button" class="allbrands-btn" id="allBrandsBtn" hidden aria-label="Back to all brands overview"><span class="ab-arrow" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M13 8H3M7 4L3 8l4 4"/></svg></span><span>All brands</span></button>
   <section id="summary" class="sum-grid" aria-label="Overview"></section>
-  <details class="tag-guide" id="tagGuide" open aria-label="Status tag guide">
-    <summary>
-      <span class="tg-q" aria-hidden="true">?</span>
-      <span class="tg-title" id="tgTitle">What these tags mean</span>
-      <span class="tg-sub">How each creative gets its status, compared with its own brand average</span>
-      <span class="tg-mini" aria-hidden="true"><i style="background:var(--win)"></i><i style="background:var(--steady)"></i><i style="background:var(--fade)"></i><i style="background:var(--lose)"></i><i style="background:var(--low)"></i></span>
-      <span class="tg-chev" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg></span>
-    </summary>
-    <div class="tg-body">
-      <div class="tg-grid">
-        <div class="tg-item"><span class="pill pill-Winner">Winner</span><p>Enough data (at least 3 results, or spend of at least 2&times; the brand&rsquo;s average cost per result), adjusted cost per result at or below 85% of the brand average, and efficiency not down 20% or more in the last 2 weeks.<span class="tg-act">Scale or keep running.</span></p></div>
-        <div class="tg-item"><span class="pill pill-Steady">Steady</span><p>Enough data, adjusted cost per result near the brand average (between the Winner and Cut thresholds), and efficiency not down 20% or more recently.<span class="tg-act">Keep monitoring.</span></p></div>
-        <div class="tg-item"><span class="pill pill-Fading">Refresh</span><p>Enough data, and efficiency (results per unit of spend) dropped 20% or more in the last 2 weeks compared with the earlier weeks in the selected window.<span class="tg-act">Test fresh hooks or variants before fatigue hurts performance.</span></p></div>
-        <div class="tg-item"><span class="pill pill-Losing">Cut</span><p>Either 0 results after spending more than 80% of the brand&rsquo;s average cost per result, or enough data with an adjusted cost per result more than 40% worse (over 1.4&times;) than the brand average.<span class="tg-act">Pause or cap, and move budget to winners.</span></p></div>
-        <div class="tg-item"><span class="pill pill-Low">Too early</span><p>Fewer than 3 results and spend under 2&times; the brand&rsquo;s average cost per result.<span class="tg-act">Let it gather more data before judging.</span></p></div>
-      </div>
-      <p class="tg-note">Adjusted cost per result = (spend + 3 &times; brand average cost per result) &divide; (results + 3). It smooths small sample sizes toward the brand average, using the selected 7/30/90-day window.</p>
-    </div>
-  </details>
+  
   <section id="leader" class="lb" aria-label="Brand leaderboard" hidden></section>
   <section id="brands" class="brands" aria-label="Brand rankings"></section>
   <section class="status-card" aria-label="Connection status">
@@ -713,8 +750,53 @@ function build(days){
   });
 }
 
-const stLabel=s=>s==="Losing"?"Cut":s==="Fading"?"Refresh":s==="Low"?"Too early":s;
-const pill=s=>`<span class="pill pill-${esc(s)}">${esc(stLabel(s))}</span>`;
+const stLabel=s=>s==="Losing"?"Cut":s==="Fading"?"Refresh":s==="Low"?"Too early":s==="Zero"?"0 results":s;
+const ST_TIP={
+  Winner:"Winner — 15%+ cheaper than brand average cost per result with steady or improving trend",
+  Steady:"Steady — Near brand average cost per result with stable recent efficiency",
+  Fading:"Refresh — Performance slipped 20%+ over the last two weeks; try a fresh hook or visual",
+  Losing:"Cut — Spending with 0 results or 40%+ more expensive than brand average",
+  Low:"Too early — Fewer than 3 results and under 2x brand average cost; needs more data",
+  Zero:"0 results — Spent budget in this window with zero attributed results"
+};
+const pill=s=>`<span class="pill pill-${esc(s)}" title="${esc(ST_TIP[s]||"")}">${esc(stLabel(s))}</span>`;
+const HEALTH_TIP={
+  Working:"Working — Delivering results at or below brand average cost",
+  Mixed:"Mixed — Contains both working and underperforming ads",
+  NotWorking:"Not working — Spending with poor cost efficiency or 0 results",
+  Review:"Needs review — Recent performance is slipping; consider refreshing creatives",
+  Zero:"0 results — Spent budget with zero attributed results",
+  Low:"Too early — Not enough spend or results yet to judge"
+};
+const HEALTH_LBL={Working:"Working",Mixed:"Mixed",NotWorking:"Not working",Review:"Needs review",Zero:"0 results",Low:"Too early"};
+const healthPill=h=>`<span class="pill pill-${esc(h)}" title="${esc(HEALTH_TIP[h]||"")}">${esc(HEALTH_LBL[h]||h)}</span>`;
+
+// Client-side detection of Meta's flat grey placeholder graphic (e.g. Soto/Stealth catalog ads)
+window.__chkThumb=function(img){
+  try{
+    if(!img||!img.naturalWidth||!img.naturalHeight) return;
+    const cv=document.createElement("canvas");
+    cv.width=16; cv.height=16;
+    const ctx=cv.getContext("2d");
+    if(!ctx) return;
+    ctx.drawImage(img,0,0,16,16);
+    const d=ctx.getImageData(0,0,16,16).data;
+    const corners=[0,15,15*16,15*16+15];
+    for(const idx of corners){
+      const o=idx*4;
+      if(Math.abs(d[o]-234)>16||Math.abs(d[o+1]-233)>16||Math.abs(d[o+2]-229)>16) return;
+    }
+    let mr=0,mg=0,mb=0; const n=256;
+    for(let i=0;i<d.length;i+=4){mr+=d[i];mg+=d[i+1];mb+=d[i+2];}
+    mr/=n; mg/=n; mb/=n;
+    let vr=0,vg=0,vb=0;
+    for(let i=0;i<d.length;i+=4){vr+=(d[i]-mr)**2;vg+=(d[i+1]-mg)**2;vb+=(d[i+2]-mb)**2;}
+    if(Math.max(Math.sqrt(vr/n),Math.sqrt(vg/n),Math.sqrt(vb/n))<12){
+      if(img.parentElement) img.parentElement.classList.add("noimg");
+      img.remove();
+    }
+  }catch(_){}
+};
 
 function sorted(cr){
   const q=cr.filter(c=>c.enough&&c.res>0), rest=cr.filter(c=>!(c.enough&&c.res>0));
@@ -722,11 +804,15 @@ function sorted(cr){
   return [...q.sort(f),...rest.sort((a,b)=>b.res-a.res||b.spend-a.spend)];
 }
 
+function noPreviewLabel(name){
+  return /catalog|catalogue|\bdpa\b/i.test(String(name||""))?"Catalog ad":"No preview";
+}
 function thumbHtml(c,cls,showLabel){
   const src=safeUrl(c.thumb);
-  const ph=`<div class="noimg-ph"><span class="np-ico">${ICON_IMG}</span>${showLabel?"<span class='np-txt'>No preview</span>":""}</div>`;
+  const lbl=noPreviewLabel(c.name);
+  const ph=`<div class="noimg-ph"><span class="np-ico">${ICON_IMG}</span>${showLabel?`<span class="np-txt">${esc(lbl)}</span>`:""}</div>`;
   if(!src) return `<div class="${cls} noimg">${ph}</div>`;
-  return `<div class="${cls}"><img src="${esc(src)}" alt="${esc(c.name)}" loading="lazy" onerror="this.parentElement.classList.add('noimg');this.remove()">${ph}</div>`;
+  return `<div class="${cls}"><img src="${esc(src)}" alt="${esc(c.name)}" loading="lazy" onload="window.__chkThumb&&window.__chkThumb(this)" onerror="this.parentElement.classList.add('noimg');this.remove()">${ph}</div>`;
 }
 
 function fmtWeek(iso){
@@ -918,9 +1004,246 @@ function renderLeader(){
   <div class="lb-scroll"><table class="lb-tbl"><thead><tr><th>Brand</th><th class="r">Spend</th><th class="r">Results</th><th class="r">Avg cost</th><th>Creative health</th><th class="r">Cost trend</th></tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 
+const VIEW_STATE={};
+function getVS(bid){
+  if(!VIEW_STATE[bid]) VIEW_STATE[bid]={mode:"campaigns",filter:"all",activeOnly:false,openCamps:null,openAdsets:null};
+  return VIEW_STATE[bid];
+}
+function adMetrics(a,days){
+  const k="d"+days;
+  if(a.m&&Array.isArray(a.m[k])){
+    const [spend,res,impr,clicks,value]=a.m[k];
+    return {spend:+spend||0,res:+res||0,impr:+impr||0,clicks:+clicks||0,value:+value||0,fallback90:false};
+  }
+  return {spend:+a.spend||0,res:+a.res||0,impr:0,clicks:0,value:0,fallback90:days!==90};
+}
+function adStatus(spend,res,avg,trend){
+  const adj=isFinite(avg)?(spend+avg*3)/(res+3):Infinity;
+  const enough=res>=3||(isFinite(avg)&&spend>=avg*2);
+  if((res===0&&spend>(isFinite(avg)?avg*0.8:0))||(res>0&&enough&&adj>avg*1.4)) return "Losing";
+  if(!enough) return "Low";
+  if(adj<=avg*0.85&&(trend||0)>-0.2) return "Winner";
+  if((trend||0)<=-0.2) return "Fading";
+  return "Steady";
+}
+function matchesFilter(status,spend,res,flt){
+  if(flt==="all") return true;
+  if(flt==="working") return status==="Winner"||status==="Steady";
+  if(flt==="review") return status==="Fading";
+  if(flt==="notworking") return status==="Losing";
+  if(flt==="zero") return spend>0&&res===0;
+  return true;
+}
+function groupHealth(ads,spend,res){
+  if(spend>0&&res===0) return "Zero";
+  let work=0,lose=0,fade=0;
+  ads.forEach(a=>{
+    if(a.statusTag==="Winner"||a.statusTag==="Steady") work++;
+    else if(a.statusTag==="Losing") lose++;
+    else if(a.statusTag==="Fading") fade++;
+  });
+  if(work>0&&lose===0&&fade===0) return "Working";
+  if(lose>0&&work===0) return "NotWorking";
+  if(work>0&&(lose>0||fade>0)) return "Mixed";
+  if(fade>0) return "Review";
+  return "Low";
+}
+function buildHierarchy(b){
+  const vs=getVS(b.id);
+  const allAds=[];
+  let hasFallback90=false;
+  b.cr.forEach(c=>{
+    (c.ads||[]).forEach(a=>{
+      const am=adMetrics(a,DAYS);
+      if(am.fallback90) hasFallback90=true;
+      if(!am.fallback90&&am.spend<=0) return;
+      const st=adStatus(am.spend,am.res,b.avg,c.trend);
+      allAds.push({
+        id:a.id, name:a.name||c.name, campaign:a.campaign||"Uncategorized campaign", adset:a.adset||"Uncategorized ad set",
+        eff:a.status||"UNKNOWN", active:a.status==="ACTIVE",
+        spend:am.spend, res:am.res, cpr:am.res>0?am.spend/am.res:Infinity,
+        statusTag:st, isZero:am.spend>0&&am.res===0,
+        cid:c.id, thumb:c.thumb, kind:c.kind||"Image"
+      });
+    });
+  });
+  const totalAds=allAds.length;
+  const totalActive=allAds.filter(a=>a.active).length;
+  const filtered=allAds.filter(a=>{
+    if(vs.activeOnly&&!a.active) return false;
+    return matchesFilter(a.statusTag,a.spend,a.res,vs.filter);
+  });
+  const campMap=new Map();
+  filtered.forEach(a=>{
+    if(!campMap.has(a.campaign)) campMap.set(a.campaign,{name:a.campaign,adsets:new Map(),ads:[],spend:0,res:0,active:0});
+    const cp=campMap.get(a.campaign);
+    cp.ads.push(a); cp.spend+=a.spend; cp.res+=a.res; if(a.active) cp.active++;
+    if(!cp.adsets.has(a.adset)) cp.adsets.set(a.adset,{name:a.adset,ads:[],spend:0,res:0,active:0});
+    const as=cp.adsets.get(a.adset);
+    as.ads.push(a); as.spend+=a.spend; as.res+=a.res; if(a.active) as.active++;
+  });
+  const sortFn=RANK==="res"?(x,y)=>y.res-x.res||y.spend-x.spend:(x,y)=>y.spend-x.spend||y.res-x.res;
+  const camps=[...campMap.values()].map(cp=>{
+    const adsets=[...cp.adsets.values()].map(as=>{
+      as.ads.sort(sortFn);
+      return {...as,cpr:as.res>0?as.spend/as.res:Infinity,health:groupHealth(as.ads,as.spend,as.res)};
+    }).sort(sortFn);
+    return {name:cp.name,adsets,ads:cp.ads,spend:cp.spend,res:cp.res,active:cp.active,cpr:cp.res>0?cp.spend/cp.res:Infinity,health:groupHealth(cp.ads,cp.spend,cp.res)};
+  }).sort(sortFn);
+  const allCampsCount=new Set(allAds.map(a=>a.campaign)).size;
+  const allAdsetsCount=new Set(allAds.map(a=>a.campaign+"||"+a.adset)).size;
+  // Default open state: expand first active campaign (or first campaign) and its first ad set
+  if(vs.openCamps===null){
+    vs.openCamps=new Set();
+    vs.openAdsets=new Set();
+    const first=camps.find(c=>c.active>0)||camps[0];
+    if(first){
+      vs.openCamps.add(first.name);
+      const firstAs=first.adsets.find(x=>x.active>0)||first.adsets[0];
+      if(firstAs) vs.openAdsets.add(first.name+"||"+firstAs.name);
+    }
+  }
+  return {camps,allCampsCount,allAdsetsCount,totalAds,totalActive,filteredAdsCount:filtered.length,hasFallback90};
+}
+function renderBrandFullWrap(b){
+  const vs=getVS(b.id);
+  const s=sorted(b.cr);
+  const H=buildHierarchy(b);
+  const filteredCr=s.filter(c=>{
+    if(vs.activeOnly&&!(c.ads||[]).some(a=>a.status==="ACTIVE")) return false;
+    return matchesFilter(c.status,c.spend,c.res,vs.filter);
+  });
+  const countTxt=vs.mode==="campaigns"
+    ?`${H.allCampsCount} campaign${H.allCampsCount===1?"":"s"} · ${H.allAdsetsCount} ad set${H.allAdsetsCount===1?"":"s"} · ${H.totalAds} ad${H.totalAds===1?"":"s"} (${H.totalActive} active)`
+    :`${b.cr.length} creative${b.cr.length===1?"":"s"} · ${H.totalAds} ad${H.totalAds===1?"":"s"} (${H.totalActive} active)`;
+  const flts=[
+    ["all","All"],
+    ["working","Working"],
+    ["review","Needs review"],
+    ["notworking","Not working"],
+    ["zero","0 results"]
+  ];
+  const allExpanded=H.camps.length>0&&H.camps.every(cp=>vs.openCamps.has(cp.name));
+  const toolbar=`<div class="hier-bar" data-bid="${esc(b.id)}">
+    <div class="hier-left">
+      <div class="view-seg" role="tablist" aria-label="Breakdown view">
+        <button type="button" role="tab" aria-selected="${vs.mode==="campaigns"}" class="${vs.mode==="campaigns"?"on":""}" data-vmode="campaigns">Campaigns</button>
+        <button type="button" role="tab" aria-selected="${vs.mode==="creatives"}" class="${vs.mode==="creatives"?"on":""}" data-vmode="creatives">Creatives</button>
+      </div>
+      <span class="hier-counts">${countTxt}</span>
+      ${vs.mode==="campaigns"&&H.hasFallback90?'<span class="hier-note" title="Per-ad 7d/30d breakdowns appear after the next Meta refresh">Ad-level totals (90d)</span>':""}
+    </div>
+    <div class="hier-right">
+      <div class="flt-group" role="group" aria-label="Filter by performance status">
+        ${flts.map(([k,lbl])=>`<button type="button" class="flt-btn${vs.filter===k?" on":""}" data-flt="${k}">${lbl}</button>`).join("")}
+      </div>
+      <button type="button" class="act-tog${vs.activeOnly?" on":""}" data-actonly aria-pressed="${vs.activeOnly}"><span class="at-dot" aria-hidden="true"></span>Active only</button>
+      ${vs.mode==="campaigns"&&H.camps.length?`<button type="button" class="exp-btn" data-expall="${allExpanded?"0":"1"}">${allExpanded?"Collapse all":"Expand all"}</button>`:""}
+    </div>
+  </div>`;
+
+  if(vs.mode==="campaigns"){
+    if(!H.camps.length){
+      return toolbar+`<div class="tbl-scroll"><div class="hier-empty">No ads match the current filter in ${esc(b.name)}.</div></div>`;
+    }
+    const rows=[];
+    H.camps.forEach(cp=>{
+      const cOpen=vs.openCamps.has(cp.name);
+      const cDot=cp.active===cp.ads.length?"sdot-on":cp.active>0?"sdot-mix":"sdot-off";
+      const cDotTitle=cp.active===cp.ads.length?"All ads active":cp.active>0?"Mixed active & paused ads":"All ads off/paused";
+      rows.push(`<tr class="h-camp" data-hcamp="${esc(cp.name)}" data-bid="${esc(b.id)}">
+        <td><div class="h-cell">
+          <span class="h-chev${cOpen?" open":""}" aria-hidden="true">&#9656;</span>
+          <span class="sdot ${cDot}" title="${cDotTitle}"></span>
+          <div class="h-meta">
+            <div class="h-name" title="${esc(cp.name)}">${esc(cp.name)}</div>
+            <div class="h-sub">${cp.adsets.length} ad set${cp.adsets.length===1?"":"s"} · ${cp.ads.length} ad${cp.ads.length===1?"":"s"} · ${cp.active} active</div>
+          </div>
+        </div></td>
+        <td class="r">${esc(fmt(cp.spend,b.cur))}</td>
+        <td class="r">${fmtInt(cp.res)}</td>
+        <td class="r" style="font-weight:600">${esc(fmt(cp.cpr,b.cur))}</td>
+        <td>${healthPill(cp.health)}</td>
+      </tr>`);
+      if(cOpen){
+        cp.adsets.forEach(as=>{
+          const asKey=cp.name+"||"+as.name;
+          const aOpen=vs.openAdsets.has(asKey);
+          const aDot=as.active===as.ads.length?"sdot-on":as.active>0?"sdot-mix":"sdot-off";
+          rows.push(`<tr class="h-adset" data-hadset="${esc(asKey)}" data-bid="${esc(b.id)}">
+            <td><div class="h-cell h-indent-1">
+              <span class="h-chev${aOpen?" open":""}" aria-hidden="true">&#9656;</span>
+              <span class="sdot ${aDot}"></span>
+              <div class="h-meta">
+                <div class="h-name" title="${esc(as.name)}">${esc(as.name)}</div>
+                <div class="h-sub">${as.ads.length} ad${as.ads.length===1?"":"s"} · ${as.active} active</div>
+              </div>
+            </div></td>
+            <td class="r">${esc(fmt(as.spend,b.cur))}</td>
+            <td class="r">${fmtInt(as.res)}</td>
+            <td class="r" style="font-weight:600">${esc(fmt(as.cpr,b.cur))}</td>
+            <td>${healthPill(as.health)}</td>
+          </tr>`);
+          if(aOpen){
+            as.ads.forEach(a=>{
+              const stPill=a.isZero?pill("Zero"):pill(a.statusTag);
+              const effLbl=a.active?"Active":(a.eff&&a.eff.includes("PAUSED")?"Paused":"Off");
+              rows.push(`<tr class="h-ad" data-c="${esc(b.id)}|${esc(a.cid)}">
+                <td><div class="h-cell h-indent-2">
+                  ${thumbHtml({thumb:a.thumb,name:a.name},"h-thumb",false)}
+                  <div class="h-meta">
+                    <div class="h-name" title="${esc(a.name)}">${esc(a.name)}<span class="h-ad-tag ${a.active?"h-ad-on":"h-ad-off"}">${effLbl}</span></div>
+                    <div class="h-sub">${esc(a.kind)} · Click for creative details</div>
+                  </div>
+                </div></td>
+                <td class="r">${esc(fmt(a.spend,b.cur))}</td>
+                <td class="r">${fmtInt(a.res)}</td>
+                <td class="r" style="font-weight:600">${esc(fmt(a.cpr,b.cur))}</td>
+                <td>${stPill}</td>
+              </tr>`);
+            });
+          }
+        });
+      }
+    });
+    return toolbar+`<div class="tbl-scroll"><table class="hier"><thead><tr>
+      <th>Campaign / Ad set / Ad</th><th class="r">Spend</th><th class="r">${esc(b.goal)}</th><th class="r">Cost / ${esc(b.unit)}</th><th>Health / Status</th>
+    </tr></thead><tbody>${rows.join("")}</tbody></table></div>`;
+  }
+
+  // Creatives mode
+  if(!filteredCr.length){
+    return toolbar+`<div class="tbl-scroll"><div class="hier-empty">No creatives match the current filter in ${esc(b.name)}.</div></div>`;
+  }
+  const tableRows=filteredCr.map((c,i)=>{
+    const ctr=c.impr>0?(c.clicks/c.impr*100).toFixed(2)+"%":"—";
+    const cRoas=b.roas?(c.spend>0?(c.value/c.spend).toFixed(2)+"x":"—"):"";
+    const liveCount=c.ads.filter(a=>a.status==="ACTIVE").length;
+    const stCell=(c.spend>0&&c.res===0&&vs.filter==="zero")?pill("Zero"):pill(c.status);
+    return `<tr data-c="${esc(b.id)}|${esc(c.id)}">
+      <td class="num" style="color:var(--ink2)">${i+1}</td>
+      <td><div class="t-cr">${thumbHtml(c,"t-thumb",false)}<div style="min-width:0"><div class="t-name">${esc(c.name)}</div><div class="t-kind">${esc(c.kind||"Image")}</div></div></div></td>
+      <td class="r num">${esc(fmt(c.spend,b.cur))}</td>
+      <td class="r num">${fmtInt(c.res)}</td>
+      <td class="r num" style="font-weight:600">${esc(fmt(c.cpr,b.cur))}</td>
+      ${b.roas?`<td class="r num">${esc(cRoas)}</td>`:""}
+      <td class="r num">${ctr}</td>
+      <td class="r num">${fmtImpr(c.impr)}</td>
+      <td class="r num">${fmtTrend(c.trend)}</td>
+      <td class="t-spark">${sparkline(c.wk,c.status)}</td>
+      <td class="num" style="color:var(--ink2);white-space:nowrap">${c.ads.length} ad${c.ads.length===1?"":"s"} (${liveCount} live)</td>
+      <td>${stCell}</td>
+    </tr>`;
+  }).join("");
+  return toolbar+`<div class="tbl-scroll"><table class="full"><thead><tr>
+    <th>#</th><th>Creative</th><th class="r">Spend</th><th class="r">${esc(b.goal)}</th><th class="r">Cost / ${esc(b.unit)}</th>
+    ${b.roas?'<th class="r">ROAS</th>':""}
+    <th class="r">CTR</th><th class="r">Impr.</th><th class="r">Trend</th><th style="text-align:center">Weekly cost</th><th>Running in</th><th>Status</th>
+  </tr></thead><tbody>${tableRows}</tbody></table></div>`;
+}
+
 function render(){
   $("#allBrandsBtn").hidden = BRAND==="all";
-  syncTagGuide();
   DATA=build(DAYS);
   renderLeader();
   DATA=build(DAYS);
@@ -974,9 +1297,9 @@ function render(){
         <div class="kpi-sub">Across ${activeBrands} active brand${activeBrands===1?"":"s"}</div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-lbl">Results</div>
+        <div class="kpi-lbl" title="Total attributed conversions for each brand's configured Meta goal">Results</div>
         <div class="kpi-val">${fmtInt(totalRes)}</div>
-        <div class="kpi-sub">Combined brand goals</div>
+        <div class="kpi-sub">${BRAND==="all"?"Combined leads, purchases &amp; sign-ups":"Total "+esc((shown[0]&&shown[0].goal||"results").toLowerCase())}</div>
       </div>
       <div class="kpi-card">
         <div class="kpi-lbl">Winners</div>
@@ -1025,8 +1348,8 @@ function render(){
       const isVid=(c.kind||"").toLowerCase().includes("video");
       return `<article class="card-cr" data-c="${esc(b.id)}|${esc(c.id)}">
         <div class="thumb-box${safeUrl(c.thumb)?"":" noimg"}">
-          ${safeUrl(c.thumb)?`<img src="${esc(safeUrl(c.thumb))}" alt="${esc(c.name)}" loading="lazy" onerror="this.parentElement.classList.add('noimg');this.remove()">`:""}
-          <div class="noimg-ph"><span class="np-ico">${ICON_IMG}</span><span class="np-txt">No preview</span></div>
+          ${safeUrl(c.thumb)?`<img src="${esc(safeUrl(c.thumb))}" alt="${esc(c.name)}" loading="lazy" onload="window.__chkThumb&&window.__chkThumb(this)" onerror="this.parentElement.classList.add('noimg');this.remove()">`:""}
+          <div class="noimg-ph"><span class="np-ico">${ICON_IMG}</span><span class="np-txt">${esc(noPreviewLabel(c.name))}</span></div>
           <span class="rank-badge">#${idx+1}</span>
           <span class="type-badge">${isVid?ICON_VID_SM:ICON_IMG_SM}${esc(c.kind||"Image")}</span>
         </div>
@@ -1044,27 +1367,7 @@ function render(){
       </article>`;
     }).join("");
 
-    const tableRows=s.map((c,i)=>{
-      const ctr=c.impr>0?(c.clicks/c.impr*100).toFixed(2)+"%":"—";
-      const cRoas=b.roas?(c.spend>0?(c.value/c.spend).toFixed(2)+"x":"—"):"";
-      const liveCount=c.ads.filter(a=>a.status==="ACTIVE").length;
-      return `<tr data-c="${esc(b.id)}|${esc(c.id)}">
-        <td class="num" style="color:var(--ink2)">${i+1}</td>
-        <td><div class="t-cr">${thumbHtml(c,"t-thumb",false)}<div style="min-width:0"><div class="t-name">${esc(c.name)}</div><div class="t-kind">${esc(c.kind||"Image")}</div></div></div></td>
-        <td class="r num">${esc(fmt(c.spend,b.cur))}</td>
-        <td class="r num">${fmtInt(c.res)}</td>
-        <td class="r num" style="font-weight:600">${esc(fmt(c.cpr,b.cur))}</td>
-        ${b.roas?`<td class="r num">${esc(cRoas)}</td>`:""}
-        <td class="r num">${ctr}</td>
-        <td class="r num">${fmtImpr(c.impr)}</td>
-        <td class="r num">${fmtTrend(c.trend)}</td>
-        <td class="t-spark">${sparkline(c.wk,c.status)}</td>
-        <td class="num" style="color:var(--ink2);white-space:nowrap">${c.ads.length} ad${c.ads.length===1?"":"s"} (${liveCount} live)</td>
-        <td>${pill(c.status)}</td>
-      </tr>`;
-    }).join("");
-
-    return `<article class="brand${isOpen?" open":""}">
+    return `<article class="brand${isOpen?" open":""}" data-brand-card="${esc(b.id)}">
       <div class="b-head">
         <div class="b-id">
           <div class="b-title-row">
@@ -1079,7 +1382,7 @@ function render(){
           <div class="b-stats">
             <div class="b-stat"><span>Spend</span><b>${esc(fmt(b.tSpend,b.cur))}</b></div>
             <div class="b-stat"><span>${esc(b.goal)}</span><b>${fmtInt(b.tRes)}</b></div>
-            <div class="b-stat"><span>Avg / ${esc(b.unit)}</span><b>${esc(fmt(b.avg,b.cur))}</b></div>
+            <div class="b-stat"><span title="Total spend divided by total results for this brand in the selected window">Avg / ${esc(b.unit)}</span><b>${esc(fmt(b.avg,b.cur))}</b></div>
             ${b.roas?`<div class="b-stat"><span>ROAS</span><b>${esc(roasVal)}</b></div>`:""}
           </div>
           <button type="button" class="btn-tog" data-tog>${isOpen?"Hide list":"See all"}</button>
@@ -1104,18 +1407,7 @@ function render(){
         </div>
       </div>
 
-      <div class="full-wrap">
-        <div class="tbl-scroll">
-          <table class="full">
-            <thead><tr>
-              <th>#</th><th>Creative</th><th class="r">Spend</th><th class="r">${esc(b.goal)}</th><th class="r">Cost / ${esc(b.unit)}</th>
-              ${b.roas?'<th class="r">ROAS</th>':""}
-              <th class="r">CTR</th><th class="r">Impr.</th><th class="r">Trend</th><th style="text-align:center">Weekly cost</th><th>Running in</th><th>Status</th>
-            </tr></thead>
-            <tbody>${tableRows}</tbody>
-          </table>
-        </div>
-      </div>
+      <div class="full-wrap">${renderBrandFullWrap(b)}</div>
     </article>`;
   }).join("");
 }
@@ -1190,12 +1482,12 @@ function openDrawer(bid,cid){
       <div class="ads-sec">
         <div>
           <div class="ads-title">Where it runs in Meta</div>
-          <div class="ads-sub">${c.ads.length} ad${c.ads.length===1?"":"s"}, ${live} active, combined into this row (spend and ${esc(b.goal.toLowerCase())} are 90-day totals)</div>
+          <div class="ads-sub">${c.ads.length} ad${c.ads.length===1?"":"s"}, ${live} active, combined into this row (${c.ads.some(a=>a.m&&a.m["d"+DAYS])?"last "+DAYS+" days":"spend and "+esc(b.goal.toLowerCase())+" are 90-day totals"})</div>
         </div>
         <div class="ads-wrap">
           <table class="ads">
             <thead><tr><th>Ad name</th><th>Ad set</th><th>Campaign</th><th>Status</th><th class="r">Spend</th><th class="r">${esc(b.goal)}</th><th></th></tr></thead>
-            <tbody>${[...c.ads].sort((x,y)=>y.spend-x.spend).map(a=>{
+            <tbody>${[...c.ads].map(a=>({...a,_am:adMetrics(a,DAYS)})).sort((x,y)=>y._am.spend-x._am.spend).map(a=>{
               const al=safeUrl(a.link);
               const okExt=/^https?:\/\//i.test(al);
               return `<tr>
@@ -1203,8 +1495,8 @@ function openDrawer(bid,cid){
                 <td>${esc(a.adset)}</td>
                 <td>${esc(a.campaign)}</td>
                 <td><span class="ad-st ${a.status==="ACTIVE"?"ad-on":"ad-off"}">${a.status==="ACTIVE"?"Active":"Off"}</span></td>
-                <td class="r num">${esc(m(a.spend))}</td>
-                <td class="r num">${fmtInt(a.res)}</td>
+                <td class="r num">${esc(m(a._am.spend))}</td>
+                <td class="r num">${fmtInt(a._am.res)}</td>
                 <td>${okExt?`<a class="ad-prev" href="${esc(al)}" target="_blank" rel="noopener noreferrer">Preview</a>`:""}</td>
               </tr>`;
             }).join("")}</tbody>
@@ -1227,7 +1519,9 @@ const close=()=>{
   }
 };
 
-Object.keys(LIVE).forEach(id=>$("#brandSel").insertAdjacentHTML("beforeend",`<option value="${esc(id)}">${esc((META[id]||{name:id}).name)}</option>`));
+const BRAND_IDS=Object.keys(LIVE);
+$("#brandSel option[value='all']").textContent=`All brands (${BRAND_IDS.length})`;
+BRAND_IDS.forEach(id=>$("#brandSel").insertAdjacentHTML("beforeend",`<option value="${esc(id)}">${esc((META[id]||{name:id}).name)}</option>`));
 $("#brandSel").onchange=e=>{BRAND=e.target.value;render()};
 $("#rankSel").onchange=e=>{RANK=e.target.value;render()};
 $("#period").onclick=e=>{
@@ -1251,6 +1545,59 @@ document.addEventListener("click",e=>{
     const a=t.closest(".brand");
     a.classList.toggle("open");
     t.textContent=a.classList.contains("open")?"Hide list":"See all";
+    return;
+  }
+  const vmode=e.target.closest("[data-vmode]");
+  if(vmode){
+    const bar=vmode.closest("[data-bid]"); const bid=bar&&bar.dataset.bid;
+    const b=DATA.find(x=>x.id===bid); if(!b) return;
+    getVS(bid).mode=vmode.dataset.vmode;
+    const fw=vmode.closest(".full-wrap"); if(fw) fw.innerHTML=renderBrandFullWrap(b);
+    return;
+  }
+  const flt=e.target.closest("[data-flt]");
+  if(flt){
+    const bar=flt.closest("[data-bid]"); const bid=bar&&bar.dataset.bid;
+    const b=DATA.find(x=>x.id===bid); if(!b) return;
+    getVS(bid).filter=flt.dataset.flt;
+    const fw=flt.closest(".full-wrap"); if(fw) fw.innerHTML=renderBrandFullWrap(b);
+    return;
+  }
+  const actBtn=e.target.closest("[data-actonly]");
+  if(actBtn){
+    const bar=actBtn.closest("[data-bid]"); const bid=bar&&bar.dataset.bid;
+    const b=DATA.find(x=>x.id===bid); if(!b) return;
+    const vs=getVS(bid); vs.activeOnly=!vs.activeOnly;
+    const fw=actBtn.closest(".full-wrap"); if(fw) fw.innerHTML=renderBrandFullWrap(b);
+    return;
+  }
+  const expAll=e.target.closest("[data-expall]");
+  if(expAll){
+    const bar=expAll.closest("[data-bid]"); const bid=bar&&bar.dataset.bid;
+    const b=DATA.find(x=>x.id===bid); if(!b) return;
+    const vs=getVS(bid); const open=expAll.dataset.expall==="1";
+    const H=buildHierarchy(b);
+    vs.openCamps=new Set(); vs.openAdsets=new Set();
+    if(open){ H.camps.forEach(cp=>{ vs.openCamps.add(cp.name); cp.adsets.forEach(as=>vs.openAdsets.add(cp.name+"||"+as.name)); }); }
+    const fw=expAll.closest(".full-wrap"); if(fw) fw.innerHTML=renderBrandFullWrap(b);
+    return;
+  }
+  const hc=e.target.closest("[data-hcamp]");
+  if(hc){
+    const bid=hc.dataset.bid, name=hc.dataset.hcamp;
+    const b=DATA.find(x=>x.id===bid); if(!b) return;
+    const vs=getVS(bid);
+    if(vs.openCamps.has(name)) vs.openCamps.delete(name); else vs.openCamps.add(name);
+    const fw=hc.closest(".full-wrap"); if(fw) fw.innerHTML=renderBrandFullWrap(b);
+    return;
+  }
+  const ha=e.target.closest("[data-hadset]");
+  if(ha){
+    const bid=ha.dataset.bid, key=ha.dataset.hadset;
+    const b=DATA.find(x=>x.id===bid); if(!b) return;
+    const vs=getVS(bid);
+    if(vs.openAdsets.has(key)) vs.openAdsets.delete(key); else vs.openAdsets.add(key);
+    const fw=ha.closest(".full-wrap"); if(fw) fw.innerHTML=renderBrandFullWrap(b);
     return;
   }
   const c=e.target.closest("[data-c]");
@@ -1291,20 +1638,6 @@ function goHome(){
 }
 $("#homeBtn").onclick=goHome;
 $("#allBrandsBtn").onclick=goHome;
-
-/* Status tag guide: default open on Overview, collapsed "Tag guide" on a brand view, until the user toggles it. */
-let TG_USER=null;
-(function(){
-  const tg=$("#tagGuide");
-  if(tg) tg.addEventListener("toggle",()=>{ if(String(tg.open)!==tg.dataset.auto) TG_USER=tg.open; });
-})();
-function syncTagGuide(){
-  const tg=$("#tagGuide"); if(!tg) return;
-  const want = TG_USER!=null ? TG_USER : BRAND==="all";
-  tg.dataset.auto=want?"true":"false";
-  tg.open=want;
-  $("#tgTitle").textContent = BRAND==="all" ? "What these tags mean" : "Tag guide";
-}
 
 render();
 if(location.hash.startsWith("#c=")){
