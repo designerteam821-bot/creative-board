@@ -1,16 +1,43 @@
 // node refresh/build.js  (env DASH_PASSWORD) — encrypts refresh/_work/data.js into data.enc and writes index.html
+// Unchanged data: if the new payload is byte-identical to the decrypted existing data.enc, data.enc is kept as-is
+// (no new random salt/IV), and the "pulled ..." label in index.html keeps the IST time the data last changed.
 const fs=require('fs'),path=require('path'),crypto=require('crypto');
 const ROOT=path.join(__dirname,'..'), W=path.join(__dirname,'_work');
 const pw=(process.env.DASH_PASSWORD||'').trim(); if(!pw) throw new Error('DASH_PASSWORD missing');
 const data=fs.readFileSync(path.join(W,'data.js'),'utf8');
 let html=fs.readFileSync(path.join(__dirname,'template.html'),'utf8');
 const pulled=fs.existsSync(path.join(W,'pulled.txt'))?fs.readFileSync(path.join(W,'pulled.txt'),'utf8').trim():null;
-if(pulled) html=html.replace(/pulled [^<]*/,'pulled '+pulled);
-const salt=crypto.randomBytes(16), iv=crypto.randomBytes(12);
-const key=crypto.pbkdf2Sync(pw,salt,250000,32,'sha256');
-const c=crypto.createCipheriv('aes-256-gcm',key,iv);
-const ct=Buffer.concat([c.update(data,'utf8'),c.final(),c.getAuthTag()]);
-fs.writeFileSync(path.join(ROOT,'data.enc'),JSON.stringify({s:salt.toString('base64'),i:iv.toString('base64'),c:ct.toString('base64')}));
+const ENC=path.join(ROOT,'data.enc'), IDX=path.join(ROOT,'index.html');
+function istNow(){
+  const p={}; for(const x of new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Kolkata',day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit',hour12:true}).formatToParts(new Date())) p[x.type]=x.value;
+  return p.day+' '+p.month+' '+p.year+', '+p.hour+':'+p.minute+' '+p.dayPeriod.toUpperCase()+' IST';
+}
+function decryptExisting(){
+  try{
+    if(!fs.existsSync(ENC)) return null;
+    const e=JSON.parse(fs.readFileSync(ENC,'utf8'));
+    const buf=Buffer.from(e.c,'base64'); if(buf.length<17) return null;
+    const d=crypto.createDecipheriv('aes-256-gcm',crypto.pbkdf2Sync(pw,Buffer.from(e.s,'base64'),250000,32,'sha256'),Buffer.from(e.i,'base64'));
+    d.setAuthTag(buf.subarray(buf.length-16));
+    return Buffer.concat([d.update(buf.subarray(0,buf.length-16)),d.final()]).toString('utf8');
+  }catch(_){ return null; }
+}
+const prev=decryptExisting();
+const unchanged=prev!==null&&prev===data;
+let label;
+if(unchanged){
+  // keep the label already published in index.html (time the data last changed)
+  const m=fs.existsSync(IDX)?fs.readFileSync(IDX,'utf8').match(/pulled ([^<]*)/):null;
+  label=m?m[1].trim():pulled;
+}else label=istNow();
+if(label) html=html.replace(/pulled [^<]*/,'pulled '+label);
+if(!unchanged){
+  const salt=crypto.randomBytes(16), iv=crypto.randomBytes(12);
+  const key=crypto.pbkdf2Sync(pw,salt,250000,32,'sha256');
+  const c=crypto.createCipheriv('aes-256-gcm',key,iv);
+  const ct=Buffer.concat([c.update(data,'utf8'),c.final(),c.getAuthTag()]);
+  fs.writeFileSync(ENC,JSON.stringify({s:salt.toString('base64'),i:iv.toString('base64'),c:ct.toString('base64')}));
+}
 html=html.replace(/<script src="data.js"><\/script>\r?\n<script>/,'<script type="text/plain" id="app">');
 if(!html.includes('id="app"')) throw new Error('no app script');
 html=html.replace('<meta charset="utf-8">','<meta charset="utf-8">\n<meta name="robots" content="noindex,nofollow">');
@@ -219,5 +246,6 @@ document.getElementById('gf').addEventListener('submit',async ev=>{
 })();
 </script>`;
 html=html.replace('</body>',gate+'\n</body>');
-fs.writeFileSync(path.join(ROOT,'index.html'),html);
-console.log('built', pulled||'', fs.statSync(path.join(ROOT,'data.enc')).size);
+const idxChanged=!fs.existsSync(IDX)||fs.readFileSync(IDX,'utf8')!==html;
+if(idxChanged) fs.writeFileSync(IDX,html);
+console.log('built', label||'', fs.statSync(ENC).size, unchanged?'data unchanged, data.enc kept':'data changed, data.enc rewritten', idxChanged?'index.html written':'index.html unchanged');
