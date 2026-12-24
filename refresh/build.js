@@ -15,14 +15,16 @@ html=html.replace(/<script src="data.js"><\/script>\r?\n<script>/,'<script type=
 if(!html.includes('id="app"')) throw new Error('no app script');
 html=html.replace('<meta charset="utf-8">','<meta charset="utf-8">\n<meta name="robots" content="noindex,nofollow">');
 const gateCss=`<style>
-#gate{position:fixed;inset:0;background:var(--paper);display:flex;align-items:center;justify-content:center;z-index:99}
-#gate form{width:340px;background:var(--card);border:1px solid var(--rule);padding:32px 30px 28px}
-#gate h2{font:600 20px/1.2 Inter,"Segoe UI",sans-serif;letter-spacing:-.2px;margin-bottom:6px}
-#gate p{font-size:13px;color:var(--ink2);margin-bottom:22px}
-#gate input[type=password]{width:100%;font:inherit;padding:10px 12px;border:1px solid var(--rule);border-radius:3px;margin-bottom:12px}
-#gate input[type=password]:focus{outline:2px solid var(--ink);outline-offset:-1px}
-#gate .rem{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--ink2);margin-bottom:18px}
-#gate button{width:100%;border:0;background:var(--ink);color:#fff;font:600 14px Inter,"Segoe UI",sans-serif;padding:11px;border-radius:3px;cursor:pointer}
+#gate{position:fixed;inset:0;background:var(--paper);display:flex;align-items:center;justify-content:center;z-index:99;padding:16px}
+#gate form{width:min(360px,92vw);background:var(--card);border:1px solid var(--rule);border-radius:16px;padding:32px 28px 28px}
+#gate h2{font:600 20px/1.2 Inter,"Segoe UI",sans-serif;letter-spacing:-0.02em;color:var(--ink);margin-bottom:6px}
+#gate p{font-size:13px;color:var(--ink2);margin-bottom:22px;line-height:1.45}
+#gate input[type=password]{width:100%;font:inherit;background:var(--card2);color:var(--ink);padding:11px 13px;border:1px solid var(--rule2);border-radius:10px;margin-bottom:12px}
+#gate input[type=password]::placeholder{color:var(--ink3)}
+#gate input[type=password]:focus{outline:none;border-color:var(--ink2)}
+#gate .rem{display:flex;gap:8px;align-items:center;font-size:12.5px;color:var(--ink2);margin-bottom:18px;accent-color:#f3f4f6}
+#gate button{width:100%;border:0;background:var(--ink);color:var(--paper);font:600 14px Inter,"Segoe UI",sans-serif;padding:11px;border-radius:10px;cursor:pointer;transition:background .15s}
+#gate button:hover{background:#e5e7eb}
 #gate .err{color:var(--lose);font-size:12px;min-height:16px;margin-top:10px}
 body.locked{overflow:hidden}
 </style>`;

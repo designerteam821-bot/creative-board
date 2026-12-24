@@ -2,156 +2,370 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Winning Creatives — All Brands</title>
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Winning creatives · Creative Performance Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-  :root{
-    --paper:#f7f6f2; --card:#ffffff; --ink:#17171a; --ink2:#55555c; --ink3:#8c8c93;
-    --rule:#e2e0d9; --win:#1f7a4d; --winbg:#e7f2ec; --lose:#b3261e; --losebg:#f8e9e7;
-    --fade:#9a6400; --fadebg:#f7efdf; --steady:#55555c;
-  }
-  *{box-sizing:border-box;margin:0;padding:0}
-  body{background:var(--paper);color:var(--ink);font:14px/1.45 Inter,"Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-  .num{font-variant-numeric:tabular-nums}
-  header{border-bottom:1px solid var(--rule);background:var(--card)}
-  .bar{max-width:1320px;margin:0 auto;padding:18px 32px;display:flex;align-items:center;gap:20px}
-  .bar h1{white-space:nowrap;font:600 20px/1 Inter,"Segoe UI",sans-serif;letter-spacing:-.2px}
-  .bar h1 span{color:var(--ink3);font-weight:400}
-  .sample{white-space:nowrap;font-size:12px;color:var(--win);background:var(--winbg);padding:4px 8px;border-radius:2px}
-  .spacer{flex:1}
-  .seg{display:flex;border:1px solid var(--rule);border-radius:3px;overflow:hidden}
-  .seg button{border:0;background:none;padding:7px 12px;font:inherit;font-size:13px;color:var(--ink2);cursor:pointer;white-space:nowrap}
-  .seg button+button{border-left:1px solid var(--rule)}
-  .seg button.on{background:var(--ink);color:#fff}
-  label.sel{white-space:nowrap;font-size:12px;color:var(--ink3);display:flex;align-items:center;gap:8px}
-  select{font:inherit;font-size:13px;padding:6px 8px;border:1px solid var(--rule);border-radius:3px;background:#fff;color:var(--ink)}
-  main{max-width:1320px;margin:0 auto;padding:28px 32px 80px}
+:root{
+  --paper:#0a0b0e;
+  --card:#12141a;
+  --card2:#181b23;
+  --rule:#20242e;
+  --rule2:#2d3340;
+  --hover:#2f3545;
+  --ink:#f3f4f6;
+  --ink2:#a5acb9;
+  --ink3:#7f8796;
+  --win:#34d399;
+  --winbg:rgba(52,211,153,0.12);
+  --winbd:rgba(52,211,153,0.28);
+  --fade:#f5b942;
+  --fadebg:rgba(245,185,66,0.12);
+  --fadebd:rgba(245,185,66,0.28);
+  --lose:#f87171;
+  --losebg:rgba(248,113,113,0.12);
+  --losebd:rgba(248,113,113,0.28);
+  --steady:#b8bfcc;
+  --steadybg:rgba(184,191,204,0.09);
+  --steadybd:rgba(184,191,204,0.20);
+  --low:#8b93a3;
+  --lowbg:rgba(139,147,163,0.08);
+  --lowbd:rgba(139,147,163,0.16);
+  --r-lg:16px;
+  --r-md:12px;
+  --r-sm:8px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--paper);color:var(--ink);font:14px/1.5 Inter,"Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+body{background:var(--paper);color:var(--ink);min-height:100vh;overflow-x:hidden}
+body.dr{overflow:hidden}
+a{color:inherit;text-decoration:none}
+button,select{font:inherit;color:inherit}
+.num{font-variant-numeric:tabular-nums}
 
-  /* summary line */
-  .summary{display:grid;grid-template-columns:2.2fr 1fr 1fr 1fr 1fr;border-top:2px solid var(--ink);border-bottom:1px solid var(--rule);margin-bottom:36px}
-  .summary div{padding:14px 18px 16px 0}
-  .summary div+div{padding-left:18px;border-left:1px solid var(--rule)}
-  .summary small{display:block;font-size:12px;color:var(--ink3);margin-bottom:4px}
-  .summary b{font:600 26px/1.1 Inter,"Segoe UI",sans-serif}
-  .summary p{font-size:13px;color:var(--ink2);max-width:420px}
+/* Top bar */
+header{position:sticky;top:0;z-index:30;background:var(--paper);border-bottom:1px solid var(--rule)}
+.bar{max-width:1360px;margin:0 auto;padding:14px 28px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.title-wrap{display:flex;align-items:center;gap:12px;flex-wrap:wrap;min-width:0}
+h1{font-size:18px;font-weight:600;letter-spacing:-0.02em;color:var(--ink);line-height:1.2}
+.live-pill{display:inline-flex;align-items:center;gap:7px;padding:4px 10px;border-radius:999px;background:var(--card);border:1px solid var(--rule);font-size:12px;font-weight:500;color:var(--ink2);white-space:nowrap}
+.live-dot{width:7px;height:7px;border-radius:50%;background:var(--win);flex-shrink:0}
 
-  /* brand blocks */
-  .brand{background:var(--card);border:1px solid var(--rule);margin-bottom:22px}
-  .bhead{display:flex;align-items:baseline;gap:18px;padding:16px 20px;border-bottom:1px solid var(--rule)}
-  .bhead h2{font:600 18px/1.2 Inter,"Segoe UI",sans-serif}
-  .bhead .meta{font-size:13px;color:var(--ink3)}
-  .bhead .stats{margin-left:auto;display:flex;gap:26px;font-size:13px;color:var(--ink2)}
-  .bhead .stats b{color:var(--ink);font-weight:600}
-  .bhead button{border:1px solid var(--rule);background:#fff;font:inherit;font-size:12px;padding:5px 10px;border-radius:3px;cursor:pointer;color:var(--ink2)}
-  .bbody{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr)}
-  .podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;padding:18px 20px;border-right:1px solid var(--rule)}
-  .pc{cursor:pointer}
-  .pc .img{position:relative;aspect-ratio:4/5;background:#ddd center/cover no-repeat;border-radius:2px}
-  .pc .rank{position:absolute;top:8px;left:8px;background:var(--ink);color:#fff;font:600 12px/1 Inter,"Segoe UI",sans-serif;padding:5px 7px;border-radius:2px}
-  .pc .kind{position:absolute;bottom:8px;left:8px;background:rgba(0,0,0,.6);color:#fff;font-size:11px;padding:3px 6px;border-radius:2px}
-  .pc h3{font-size:13px;font-weight:600;margin:9px 0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .pc .kpi{display:flex;justify-content:space-between;font-size:12px;color:var(--ink2)}
-  .pc .kpi b{font-size:15px;color:var(--ink)}
-  .pc:hover h3{text-decoration:underline}
-  .side{padding:14px 20px 16px}
-  .side h4{font-size:12px;font-weight:600;color:var(--ink3);margin:4px 0 8px}
-  .row{display:grid;grid-template-columns:34px 1fr auto auto;gap:10px;align-items:center;padding:7px 0;border-top:1px solid var(--rule);cursor:pointer;font-size:13px}
-  .row:first-of-type{border-top:0}
-  .row .t{width:34px;height:42px;background:#ddd center/cover;border-radius:2px}
-  .row .n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .row .n small{display:block;color:var(--ink3);font-size:11px}
-  .tag{font-size:11px;font-weight:600;padding:3px 6px;border-radius:2px;white-space:nowrap}
-  .tag.Winner{color:var(--win);background:var(--winbg)}
-  .tag.Losing{color:var(--lose);background:var(--losebg)}
-  .tag.Fading{color:var(--fade);background:var(--fadebg)}
-  .tag.Steady{color:var(--steady);background:#efefec}
-  .side .none{font-size:13px;color:var(--ink3);padding:6px 0}
+.controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ctrl-group{display:inline-flex;align-items:center;gap:7px}
+.ctrl-lbl{font-size:12px;color:var(--ink3);font-weight:500}
+.sel-wrap{position:relative;display:inline-flex;align-items:center}
+.sel-wrap select{appearance:none;-webkit-appearance:none;background:var(--card);border:1px solid var(--rule2);border-radius:999px;padding:7px 32px 7px 14px;font-size:13px;font-weight:500;color:var(--ink);cursor:pointer;transition:border-color .15s,background .15s}
+.sel-wrap select:hover{border-color:var(--hover);background:var(--card2)}
+.sel-wrap select:focus{outline:none;border-color:var(--ink2)}
+.sel-wrap svg{position:absolute;right:11px;pointer-events:none;color:var(--ink3)}
 
-  /* full table (expanded) */
-  .full{border-top:1px solid var(--rule);display:none}
-  .brand.open .full{display:block}
-  table{width:100%;border-collapse:collapse;font-size:13px}
-  th{text-align:right;font-weight:600;font-size:12px;color:var(--ink3);padding:10px 14px;border-bottom:1px solid var(--rule);white-space:nowrap}
-  th:nth-child(-n+2){text-align:left}
-  td{padding:8px 14px;border-bottom:1px solid var(--rule);text-align:right;white-space:nowrap}
-  td:nth-child(-n+2){text-align:left}
-  tbody tr{cursor:pointer}
-  tbody tr:hover{background:#faf9f6}
-  td .t{display:inline-block;width:30px;height:38px;background:#ddd center/cover;border-radius:2px;vertical-align:middle}
+.seg{display:inline-flex;align-items:center;background:var(--card);border:1px solid var(--rule2);border-radius:999px;padding:3px;gap:2px}
+.seg button{border:0;background:transparent;color:var(--ink2);font-size:12.5px;font-weight:500;padding:5px 12px;border-radius:999px;cursor:pointer;transition:background .15s,color .15s;font-variant-numeric:tabular-nums}
+.seg button:hover{color:var(--ink)}
+.seg button.on{background:var(--ink);color:var(--paper);font-weight:600}
 
-  /* drawer */
-  .scrim{position:fixed;inset:0;background:rgba(20,20,24,.35);display:none}
-  .drawer{position:fixed;top:0;right:0;bottom:0;width:min(760px,96vw);background:var(--card);border-left:1px solid var(--rule);transform:translateX(100%);transition:transform .22s ease;overflow-y:auto}
-  body.dr .scrim{display:block} body.dr .drawer{transform:none}
-  .dwrap{display:grid;grid-template-columns:240px minmax(0,1fr);gap:26px;padding:26px 28px}
-  .dwrap video,.dwrap img{width:100%;border-radius:2px;background:#111;display:block}
-  .dclose{position:absolute;top:14px;right:16px;border:0;background:none;font-size:22px;cursor:pointer;color:var(--ink2)}
-  .dinfo h2{font:600 22px/1.2 Inter,"Segoe UI",sans-serif;margin:2px 0 4px;padding-right:30px}
-  .dinfo .sub{color:var(--ink3);font-size:13px;margin-bottom:16px}
-  .grid2{display:grid;grid-template-columns:1fr 1fr 1fr;border-top:1px solid var(--rule)}
-  .grid2 div{padding:10px 0;border-bottom:1px solid var(--rule)}
-  .grid2 small{display:block;font-size:11px;color:var(--ink3)}
-  .grid2 b{font:600 18px/1.3 Inter,"Segoe UI",sans-serif}
-  .dinfo h4{font-size:12px;color:var(--ink3);font-weight:600;margin:20px 0 8px}
-  .why{font-size:13px;color:var(--ink2);background:var(--paper);padding:12px 14px;border-left:3px solid var(--ink)}
-  .ads td,.ads th{padding:7px 8px;text-align:left;white-space:normal}
-  .dinfo svg{width:100%;height:auto}
-  .file{font-size:12px;color:var(--ink2);word-break:break-all}
+/* Main container */
+main{max-width:1360px;margin:0 auto;padding:24px 28px 64px;display:flex;flex-direction:column;gap:24px}
 
-  /* setup section */
-  .setup{margin-top:48px;border-top:2px solid var(--ink);padding-top:18px;display:grid;grid-template-columns:1fr 2fr;gap:40px}
-  .setup h2{font:600 20px/1.2 Inter,"Segoe UI",sans-serif}
-  .setup p.lead{font-size:13px;color:var(--ink2);margin-top:8px}
-  .steps{counter-reset:s}
-  .steps li{list-style:none;display:grid;grid-template-columns:28px 1fr auto;gap:12px;padding:12px 0;border-bottom:1px solid var(--rule);font-size:13px}
-  .steps li::before{counter-increment:s;content:counter(s);font:600 15px Inter,"Segoe UI",sans-serif}
-  .steps b{display:block;font-size:14px}
-  .steps span{color:var(--ink2)}
-  .st{font-size:11px;font-weight:600;padding:3px 7px;border-radius:2px;align-self:start}
-  .st.done{color:var(--win);background:var(--winbg)} .st.need{color:var(--fade);background:var(--fadebg)}
-  .noimg{display:flex;align-items:center;justify-content:center;color:var(--ink3);font-size:11px;background:#ebe9e3 !important}
-  .tag.Low{color:var(--ink3);background:#f1f0ec;font-weight:500}
-  .empty{padding:18px 20px;font-size:13px;color:var(--ink3)}
-  .copy{font-size:13px;color:var(--ink2);margin-top:10px}
-  .copy b{display:block;color:var(--ink);font-weight:600;margin-bottom:2px}
-  .ads a{color:var(--ink);text-decoration:underline}
-  .fx{font-size:12px;color:var(--ink3);margin-top:4px}
+/* Top summary bento */
+.sum-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px}
+.hero-card{background:var(--card);border:1px solid var(--rule);border-radius:var(--r-lg);padding:24px 26px;display:flex;flex-direction:column;justify-content:space-between;gap:20px}
+.eyebrow{font-size:12px;font-weight:500;color:var(--ink3);letter-spacing:0.01em;margin-bottom:8px}
+.hero-text{font-size:18px;font-weight:500;line-height:1.45;letter-spacing:-0.015em;color:var(--ink)}
+.hero-text strong{font-weight:600;color:var(--ink)}
+.hero-text .hl-win{color:var(--win);font-weight:600}
+.hero-text .hl-lose{color:var(--lose);font-weight:600}
+
+.health-wrap{display:flex;flex-direction:column;gap:10px;padding-top:16px;border-top:1px solid var(--rule)}
+.health-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.health-title{font-size:12px;font-weight:500;color:var(--ink2)}
+.health-total{font-size:12px;color:var(--ink3);font-variant-numeric:tabular-nums}
+.health-bar{display:flex;height:8px;border-radius:999px;overflow:hidden;background:var(--card2);gap:2px}
+.health-seg{height:100%;border-radius:2px;min-width:4px;transition:width .25s ease}
+.health-seg.s-win{background:var(--win)}
+.health-seg.s-steady{background:var(--steady)}
+.health-seg.s-fade{background:var(--fade)}
+.health-seg.s-lose{background:var(--lose)}
+.health-seg.s-low{background:var(--low)}
+.health-legend{display:flex;flex-wrap:wrap;gap:10px 16px;font-size:12px;color:var(--ink2)}
+.h-item{display:inline-flex;align-items:center;gap:6px;font-variant-numeric:tabular-nums}
+.h-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.h-item b{color:var(--ink);font-weight:600}
+
+.kpi-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.kpi-card{background:var(--card);border:1px solid var(--rule);border-radius:var(--r-lg);padding:20px 22px;display:flex;flex-direction:column;justify-content:space-between;gap:8px}
+.kpi-lbl{font-size:12.5px;font-weight:500;color:var(--ink2)}
+.kpi-val{font-size:30px;font-weight:600;letter-spacing:-0.03em;line-height:1.1;color:var(--ink);font-variant-numeric:tabular-nums}
+.kpi-val.c-win{color:var(--win)}
+.kpi-val.c-lose{color:var(--lose)}
+.kpi-sub{font-size:12px;color:var(--ink3);font-variant-numeric:tabular-nums}
+
+/* Status pills */
+.pill{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;font-size:11.5px;font-weight:600;line-height:1.2;white-space:nowrap;border:1px solid transparent}
+.pill-Winner{background:var(--winbg);color:var(--win);border-color:var(--winbd)}
+.pill-Steady{background:var(--steadybg);color:var(--steady);border-color:var(--steadybd)}
+.pill-Fading{background:var(--fadebg);color:var(--fade);border-color:var(--fadebd)}
+.pill-Losing{background:var(--losebg);color:var(--lose);border-color:var(--losebd)}
+.pill-Low{background:var(--lowbg);color:var(--low);border-color:var(--lowbd)}
+
+/* Brand bento blocks */
+.brands{display:flex;flex-direction:column;gap:20px}
+.brand{background:var(--card);border:1px solid var(--rule);border-radius:var(--r-lg);overflow:hidden}
+.b-head{padding:20px 24px;border-bottom:1px solid var(--rule);display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.b-id{display:flex;flex-direction:column;gap:4px;min-width:0}
+.b-title-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.b-name{font-size:17px;font-weight:600;letter-spacing:-0.015em;color:var(--ink)}
+.b-goal{font-size:11.5px;font-weight:500;color:var(--ink2);background:var(--card2);border:1px solid var(--rule2);padding:2px 9px;border-radius:999px}
+.b-count{font-size:12px;color:var(--ink3);font-variant-numeric:tabular-nums}
+.b-note{font-size:12px;color:var(--ink3)}
+
+.b-right{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.b-stats{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.b-stat{display:flex;flex-direction:column;gap:2px}
+.b-stat span{font-size:11px;font-weight:500;color:var(--ink3);text-transform:uppercase;letter-spacing:0.04em}
+.b-stat b{font-size:15px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
+.btn-tog{border:1px solid var(--rule2);background:var(--card2);color:var(--ink);font-size:12.5px;font-weight:500;padding:7px 14px;border-radius:999px;cursor:pointer;transition:border-color .15s,background .15s;white-space:nowrap}
+.btn-tog:hover{border-color:var(--hover);background:#202430}
+
+.b-body{padding:22px 24px;display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:24px;align-items:start}
+.sec-lbl{font-size:11.5px;font-weight:600;color:var(--ink3);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between}
+
+/* Top 3 podium */
+.podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.card-cr{background:var(--card2);border:1px solid var(--rule);border-radius:var(--r-md);overflow:hidden;cursor:pointer;transition:border-color .15s,transform .15s;display:flex;flex-direction:column}
+.card-cr:hover{border-color:var(--hover)}
+.thumb-box{position:relative;aspect-ratio:4/5;background:#161922;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.thumb-box img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb-box .noimg-ph{display:none;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:var(--ink3);font-size:11px;padding:12px;text-align:center}
+.thumb-box.noimg .noimg-ph{display:flex}
+.rank-badge{position:absolute;top:10px;left:10px;background:rgba(10,11,14,0.84);border:1px solid rgba(255,255,255,0.12);color:var(--ink);font-size:11.5px;font-weight:600;padding:3px 8px;border-radius:999px;font-variant-numeric:tabular-nums}
+.type-badge{position:absolute;bottom:10px;left:10px;background:rgba(10,11,14,0.84);border:1px solid rgba(255,255,255,0.10);color:var(--ink2);font-size:11px;font-weight:500;padding:3px 8px;border-radius:999px;display:inline-flex;align-items:center;gap:4px}
+
+.cr-info{padding:13px 14px 14px;display:flex;flex-direction:column;gap:8px;flex:1}
+.cr-name{font-size:13px;font-weight:500;color:var(--ink);line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:35px}
+.cr-cpr-row{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.cr-cpr{font-size:18px;font-weight:600;letter-spacing:-0.02em;color:var(--ink);font-variant-numeric:tabular-nums}
+.cr-cpr small{font-size:11.5px;font-weight:400;color:var(--ink3);margin-left:2px}
+.cr-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:8px;border-top:1px solid var(--rule);font-size:12px;color:var(--ink2);font-variant-numeric:tabular-nums}
+
+/* Side rail: Needs attention & Rest */
+.rail{display:flex;flex-direction:column;gap:18px}
+.rail-list{display:flex;flex-direction:column;gap:6px}
+.row-cr{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px 10px;border-radius:10px;background:var(--card2);border:1px solid var(--rule);cursor:pointer;transition:border-color .15s}
+.row-cr:hover{border-color:var(--hover)}
+.mini-thumb{width:40px;height:50px;border-radius:6px;background:#161922;overflow:hidden;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.mini-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.mini-thumb .noimg-ph{display:none;color:var(--ink3)}
+.mini-thumb.noimg .noimg-ph{display:flex}
+.row-mid{min-width:0;display:flex;flex-direction:column;gap:3px}
+.row-title{font-size:13px;font-weight:500;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row-sub{font-size:12px;color:var(--ink2);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row-bar-track{height:3px;width:100%;max-width:120px;background:var(--rule);border-radius:999px;overflow:hidden;margin-top:2px}
+.row-bar-fill{height:100%;border-radius:999px}
+.row-bar-fill.b-Winner{background:var(--win)}
+.row-bar-fill.b-Steady{background:var(--steady)}
+.row-bar-fill.b-Fading{background:var(--fade)}
+.row-bar-fill.b-Losing{background:var(--lose)}
+.row-bar-fill.b-Low{background:var(--low)}
+.rail-empty{font-size:12.5px;color:var(--ink3);background:var(--card2);border:1px dashed var(--rule2);border-radius:10px;padding:12px 14px}
+.more-hint{font-size:12px;color:var(--ink3);padding:4px 2px 0;font-variant-numeric:tabular-nums}
+
+/* Expandable full table */
+.full-wrap{display:none;border-top:1px solid var(--rule);padding:0 24px 22px}
+.brand.open .full-wrap{display:block}
+.tbl-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin-top:16px;border:1px solid var(--rule);border-radius:var(--r-md)}
+table.full{width:100%;border-collapse:collapse;font-size:13px;min-width:780px}
+table.full thead th{background:var(--card2);color:var(--ink3);font-size:11.5px;font-weight:600;text-transform:uppercase;letter-spacing:0.04em;text-align:left;padding:11px 12px;border-bottom:1px solid var(--rule);white-space:nowrap}
+table.full thead th.r,table.full tbody td.r{text-align:right}
+table.full tbody tr{border-bottom:1px solid var(--rule);cursor:pointer;transition:background .12s}
+table.full tbody tr:last-child{border-bottom:0}
+table.full tbody tr:hover{background:var(--card2)}
+table.full tbody td{padding:11px 12px;vertical-align:middle;color:var(--ink)}
+.t-cr{display:flex;align-items:center;gap:10px;min-width:210px;max-width:300px}
+.t-thumb{width:32px;height:40px;border-radius:5px;background:#161922;overflow:hidden;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.t-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.t-thumb .noimg-ph{display:none;color:var(--ink3)}
+.t-thumb.noimg .noimg-ph{display:flex}
+.t-name{font-weight:500;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t-kind{font-size:11.5px;color:var(--ink3)}
+.tr-up{color:var(--win)}
+.tr-dn{color:var(--lose)}
+.tr-fl{color:var(--ink3)}
+
+/* Status card */
+.status-card{background:var(--card);border:1px solid var(--rule);border-radius:var(--r-lg);padding:20px 24px}
+.status-head{font-size:13px;font-weight:600;color:var(--ink);margin-bottom:12px}
+.st-list{display:flex;flex-direction:column}
+.st-row{display:grid;grid-template-columns:220px minmax(0,1fr) auto;gap:16px;align-items:center;padding:11px 0;border-top:1px solid var(--rule);font-size:13px}
+.st-row:first-child{border-top:0;padding-top:4px}
+.st-k{font-weight:500;color:var(--ink)}
+.st-v{color:var(--ink2)}
+.st-tag{font-size:11.5px;font-weight:600;padding:3px 9px;border-radius:999px;border:1px solid transparent;white-space:nowrap}
+.st-done{background:var(--winbg);color:var(--win);border-color:var(--winbd)}
+.st-need{background:var(--fadebg);color:var(--fade);border-color:var(--fadebd)}
+.st-wait{background:var(--lowbg);color:var(--low);border-color:var(--lowbd)}
+
+/* Empty state */
+.empty-box{background:var(--card);border:1px solid var(--rule);border-radius:var(--r-lg);padding:48px 24px;text-align:center;color:var(--ink2)}
+
+/* Drawer */
+#scrim{position:fixed;inset:0;background:rgba(5,6,9,0.72);z-index:40;opacity:0;pointer-events:none;transition:opacity .18s}
+body.dr #scrim{opacity:1;pointer-events:auto}
+#drawer{position:fixed;top:0;right:0;bottom:0;width:min(920px,94vw);background:var(--card);border-left:1px solid var(--rule2);z-index:50;transform:translateX(100%);transition:transform .2s cubic-bezier(.22,1,.36,1);display:flex;flex-direction:column}
+body.dr #drawer{transform:translateX(0)}
+.d-top{padding:16px 24px;border-bottom:1px solid var(--rule);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-shrink:0}
+.d-crumb{font-size:12.5px;color:var(--ink2);font-variant-numeric:tabular-nums;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.d-close{width:34px;height:34px;border-radius:999px;border:1px solid var(--rule2);background:var(--card2);color:var(--ink);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;transition:border-color .15s,background .15s}
+.d-close:hover{border-color:var(--hover);background:#222633}
+#dbody{overflow-y:auto;padding:24px;flex:1}
+.d-grid{display:grid;grid-template-columns:250px minmax(0,1fr);gap:24px;align-items:start}
+.d-left{display:flex;flex-direction:column;gap:14px}
+.d-thumb{aspect-ratio:4/5;border-radius:var(--r-md);background:#161922;border:1px solid var(--rule);overflow:hidden;display:flex;align-items:center;justify-content:center}
+.d-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.d-thumb .noimg-ph{display:none;flex-direction:column;align-items:center;gap:6px;color:var(--ink3);font-size:12px}
+.d-thumb.noimg .noimg-ph{display:flex}
+.ext-link{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:9px 14px;border-radius:10px;background:var(--card2);border:1px solid var(--rule2);font-size:13px;font-weight:500;color:var(--ink);transition:border-color .15s,background .15s}
+.ext-link:hover{border-color:var(--hover);background:#202430}
+.copy-box{background:var(--card2);border:1px solid var(--rule);border-radius:var(--r-md);padding:14px;display:flex;flex-direction:column;gap:8px}
+.copy-lbl{font-size:11px;font-weight:600;color:var(--ink3);text-transform:uppercase;letter-spacing:0.05em}
+.copy-hl{font-size:13.5px;font-weight:600;color:var(--ink);line-height:1.35}
+.copy-bd{font-size:12.5px;color:var(--ink2);line-height:1.5;white-space:pre-line;word-break:break-word}
+
+.d-right{display:flex;flex-direction:column;gap:18px;min-width:0}
+.d-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.d-title{font-size:20px;font-weight:600;letter-spacing:-0.02em;color:var(--ink);line-height:1.25}
+
+.d-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.d-kpis.has-roas{grid-template-columns:repeat(4,minmax(0,1fr))}
+.d-kpi{background:var(--card2);border:1px solid var(--rule);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:4px}
+.d-kpi span{font-size:11.5px;color:var(--ink3);font-weight:500}
+.d-kpi b{font-size:18px;font-weight:600;color:var(--ink);letter-spacing:-0.015em;font-variant-numeric:tabular-nums}
+
+.todo-box{background:var(--card2);border:1px solid var(--rule);border-left:3px solid var(--steady);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:4px}
+.todo-box.t-Winner{border-left-color:var(--win)}
+.todo-box.t-Fading{border-left-color:var(--fade)}
+.todo-box.t-Losing{border-left-color:var(--lose)}
+.todo-box.t-Low{border-left-color:var(--low)}
+.todo-lbl{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;color:var(--ink3)}
+.todo-txt{font-size:13.5px;color:var(--ink);line-height:1.5}
+
+.chart-card{background:var(--card2);border:1px solid var(--rule);border-radius:var(--r-md);padding:16px}
+.chart-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.chart-title{font-size:13px;font-weight:600;color:var(--ink)}
+.chart-sub{font-size:11.5px;color:var(--ink3)}
+.chart-wrap{position:relative;width:100%}
+.chart-wrap svg{width:100%;height:auto;display:block;overflow:visible}
+.chart-tip{position:absolute;pointer-events:none;background:#0a0b0e;border:1px solid var(--rule2);border-radius:8px;padding:8px 10px;font-size:12px;color:var(--ink);white-space:nowrap;z-index:5;opacity:0;transition:opacity .12s;font-variant-numeric:tabular-nums}
+.chart-tip.show{opacity:1}
+.chart-tip .ct-d{font-weight:600;margin-bottom:2px}
+.chart-tip .ct-m{color:var(--ink2);font-size:11.5px}
+.chart-empty{font-size:12.5px;color:var(--ink3);padding:18px 0;text-align:center}
+
+.ads-sec{display:flex;flex-direction:column;gap:10px}
+.ads-title{font-size:13px;font-weight:600;color:var(--ink)}
+.ads-sub{font-size:12px;color:var(--ink3)}
+.ads-wrap{overflow-x:auto;border:1px solid var(--rule);border-radius:10px}
+table.ads{width:100%;border-collapse:collapse;font-size:12.5px;min-width:520px}
+table.ads th{background:var(--card2);color:var(--ink3);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.04em;text-align:left;padding:9px 10px;border-bottom:1px solid var(--rule);white-space:nowrap}
+table.ads th.r,table.ads td.r{text-align:right}
+table.ads td{padding:9px 10px;border-bottom:1px solid var(--rule);color:var(--ink2);vertical-align:middle}
+table.ads tr:last-child td{border-bottom:0}
+table.ads td:first-child{color:var(--ink);font-weight:500}
+.ad-st{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:500;padding:2px 8px;border-radius:999px}
+.ad-on{background:var(--winbg);color:var(--win)}
+.ad-off{background:var(--lowbg);color:var(--low)}
+.ad-prev{color:var(--ink);font-weight:500;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--rule2)}
+.ad-prev:hover{text-decoration-color:var(--ink)}
+
+/* Responsive */
+@media(max-width:1080px){
+  .sum-grid{grid-template-columns:1fr}
+  .b-body{grid-template-columns:1fr}
+}
+@media(max-width:760px){
+  .bar{padding:12px 16px}
+  main{padding:16px 16px 48px;gap:16px}
+  .hero-card{padding:18px}
+  .hero-text{font-size:16px}
+  .kpi-val{font-size:24px}
+  .kpi-card{padding:16px}
+  .b-head{padding:16px}
+  .b-body{padding:16px;gap:18px}
+  .full-wrap{padding:0 16px 16px}
+  .podium{grid-template-columns:1fr}
+  .st-row{grid-template-columns:1fr;gap:6px;padding:12px 0}
+  .st-tag{justify-self:start}
+  #drawer{width:100vw;border-left:0}
+  .d-top{padding:14px 16px}
+  #dbody{padding:16px}
+  .d-grid{grid-template-columns:1fr}
+  .d-thumb{width:100%;max-width:260px;margin:0 auto}
+  .d-kpis,.d-kpis.has-roas{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
 </style>
 </head>
 <body>
 <header>
   <div class="bar">
-    <h1>Winning creatives <span>· all brands</span></h1>
-    <span class="sample">Live Meta data · pulled 23 Dec 2026</span>
-    <div class="spacer"></div>
-    <label class="sel">Brand <select id="brandSel"><option value="all">All brands</option></select></label>
-    <label class="sel">Rank by <select id="rankSel"><option value="cpr">Cost per result</option><option value="res">Most results</option></select></label>
-    <div class="seg" id="period"><button data-d="7">7 days</button><button data-d="30" class="on">30 days</button><button data-d="90">90 days</button></div>
+    <div class="title-wrap">
+      <h1>Winning creatives</h1>
+      <span class="live-pill"><span class="live-dot" aria-hidden="true"></span><span>Live Meta data · pulled 23 Dec 2026</span></span>
+    </div>
+    <div class="controls">
+      <label class="ctrl-group">
+        <span class="ctrl-lbl">Brand</span>
+        <span class="sel-wrap">
+          <select id="brandSel" aria-label="Filter by brand"><option value="all">All brands</option></select>
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>
+        </span>
+      </label>
+      <label class="ctrl-group">
+        <span class="ctrl-lbl">Rank by</span>
+        <span class="sel-wrap">
+          <select id="rankSel" aria-label="Rank creatives by">
+            <option value="cpr">Cost per result</option>
+            <option value="res">Results</option>
+          </select>
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>
+        </span>
+      </label>
+      <div class="seg" id="period" role="group" aria-label="Time period">
+        <button type="button" data-d="7">7d</button>
+        <button type="button" data-d="30" class="on">30d</button>
+        <button type="button" data-d="90">90d</button>
+      </div>
+    </div>
   </div>
 </header>
 
 <main>
-  <section class="summary" id="summary"></section>
-  <section id="brands"></section>
-
-  <section class="setup">
-    <div>
-      <h2>Status</h2>
-      <p class="lead">Numbers come straight from each brand's Meta ad account, read-only. Nothing in Meta is changed. Every ad that uses the same video or image is combined into one creative row, so "video 9" and "video 4" running the same file count as one.</p>
+  <section id="summary" class="sum-grid" aria-label="Overview"></section>
+  <section id="brands" class="brands" aria-label="Brand rankings"></section>
+  <section class="status-card" aria-label="Connection status">
+    <div class="status-head">Status</div>
+    <div class="st-list">
+      <div class="st-row"><div class="st-k">Meta connected (read-only)</div><div class="st-v">14 live brand accounts active with ad-level spend, results, impressions, and clicks for the last 7, 30, and 90 days.</div><span class="st-tag st-done">Done</span></div>
+      <div class="st-row"><div class="st-k">Ad &rarr; creative matching</div><div class="st-v">Ads grouped by the exact video or image they run across campaigns and ad sets.</div><span class="st-tag st-done">Done</span></div>
+      <div class="st-row"><div class="st-k">Ready to add (Roshan connection)</div><div class="st-v">Merchant City Medical Group, Ginger Bee Tea, Legacy Portable Restrooms, and REMPUB are now visible with active spend. Pending team assignment and goal confirmation.</div><span class="st-tag st-need">Pending</span></div>
+      <div class="st-row"><div class="st-k">No spend in the last 90 days</div><div class="st-v">Uplift Path, PCS Lumberton. They appear automatically as soon as ads run.</div><span class="st-tag st-wait">Waiting</span></div>
+      <div class="st-row"><div class="st-k">Daily refresh &amp; hosting</div><div class="st-v">Data refreshes automatically every night at 12 AM IST on GitHub Pages.</div><span class="st-tag st-done">Done</span></div>
     </div>
-    <ol class="steps">
-      <li><div><b>Meta connected (read-only)</b><span>14 brand ad accounts, ad-level spend, results, impressions and clicks for the last 7, 30 and 90 days.</span></div><em class="st done">Done</em></li>
-      <li><div><b>Ad → creative matching</b><span>Ads grouped by the exact video or image they run, across campaigns and ad sets.</span></div><em class="st done">Done</em></li>
-      <li><div><b>Accounts this login can't see</b><span>Ginger Bee Tea, Legacy Portable Restrooms, Merchant City Medical Group. The Business Manager admin needs to add the connected Meta user to these ad accounts.</span></div><em class="st need">Access needed</em></li>
-      <li><div><b>No spend in the last 90 days</b><span>Uplift Path, Remedia, PCS Lumberton. They appear here as soon as ads run.</span></div><em class="st need">Nothing to show</em></li>
-      <li><div><b>Daily refresh & hosting</b><span>Right now this is a snapshot from today. Next: an automatic daily pull and a shared link the team can open.</span></div><em class="st need">Decide</em></li>
-    </ol>
   </section>
 </main>
 
-<div class="scrim" id="scrim"></div>
-<aside class="drawer" id="drawer"><button class="dclose" id="dclose">×</button><div id="dbody"></div></aside>
+<div id="scrim"></div>
+<aside id="drawer" role="dialog" aria-modal="true" aria-label="Creative detail">
+  <div class="d-top">
+    <div class="d-crumb" id="dcrumb"></div>
+    <button type="button" class="d-close" id="dclose" aria-label="Close detail">
+      <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8"/></svg>
+    </button>
+  </div>
+  <div id="dbody"></div>
+</aside>
 
 <script src="data.js"></script>
 <script>
@@ -163,11 +377,26 @@ const META={
   essential:{name:"Essential Supplements",cur:"A$",fx:0.65}, apex:{name:"Apex",cur:"$"},
   cura:{name:"Cura",cur:"A$",fx:0.65}, soto:{name:"Soto Treasures",cur:"$"}
 };
-const UNIT={"Leads":"lead","Sign-ups":"sign-up","Link clicks":"link click","Purchases":"purchase","Trial sign-ups":"trial sign-up"};
+const UNIT={"Leads":"lead","Sign-ups":"sign-up","Link clicks":"link click","Purchases":"purchase","Trial sign-ups":"trial sign-up","Registrations":"registration"};
 
 const $=s=>document.querySelector(s);
 let DAYS=30, RANK="cpr", BRAND="all", DATA=[];
 const fmt=(v,cur)=>isFinite(v)?cur+(v>=1000?(v/1000).toFixed(1)+"k":v.toFixed(v<100?2:0)):"—";
+const fmtInt=v=>Math.round(v).toLocaleString("en-US");
+const fmtImpr=v=>v>=1e6?(v/1e6).toFixed(1)+"M":v>=1000?(v/1000).toFixed(1)+"k":String(Math.round(v));
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+const safeUrl=u=>{
+  if(!u||typeof u!=="string") return "";
+  const t=u.trim();
+  if(/^https?:\/\//i.test(t)) return t;
+  if(/^[a-zA-Z0-9._\/\-]+$/.test(t)&&!t.startsWith("//")) return t;
+  return "";
+};
+
+const ICON_IMG='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>';
+const ICON_VID_SM='<svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><polygon points="5,3.5 13,8 5,12.5"/></svg>';
+const ICON_IMG_SM='<svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2.5" width="12" height="11" rx="1.5"/><circle cx="6" cy="6.2" r="1"/><path d="M14 10.5l-3.5-3.5L4 13.5"/></svg>';
+const ICON_EXT='<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h7v7"/><path d="M13 3L6 10"/><path d="M11 9v4H3V5h4"/></svg>';
 
 function build(days){
   const k="d"+days;
@@ -175,7 +404,6 @@ function build(days){
     const L=LIVE[id], M=META[id]||{name:id,cur:"$"}, goal=L.label, unit=UNIT[goal]||"result", roas=goal==="Purchases";
     const cr=L.creatives.filter(c=>c.m[k]&&c.m[k][0]>0).map(c=>{
       const [spend,res,impr,clicks,value]=c.m[k];
-      // trend: results per spend, last 2 weeks vs the weeks before (within the period)
       const wk=c.wk.slice(-Math.max(2,Math.ceil(days/7)));
       const a=wk.slice(0,-2), z=wk.slice(-2);
       const rate=w=>{const s=w.reduce((x,r)=>x+r[1],0);return s?w.reduce((x,r)=>x+r[2],0)/s:null};
@@ -187,7 +415,6 @@ function build(days){
     const tSpend=cr.reduce((a,c)=>a+c.spend,0), tRes=cr.reduce((a,c)=>a+c.res,0), value=cr.reduce((a,c)=>a+c.value,0);
     const avg=tRes?tSpend/tRes:Infinity;
     cr.forEach(c=>{
-      // confidence-adjusted cost: blends in 3 results at the brand average, so a $19 / 3-lead test can't outrank a $790 / 69-lead proven ad
       c.adj = isFinite(avg)? (c.spend+avg*3)/(c.res+3) : Infinity;
       c.enough = c.res>=3 || (isFinite(avg) && c.spend>=avg*2);
       if(c.res===0 && c.spend>avg*0.8 || c.res>0 && c.enough && c.adj>avg*1.4) c.status="Losing";
@@ -199,123 +426,471 @@ function build(days){
     return {id,name:M.name,cur:M.cur,fx:M.fx||1,note:M.note,goal,unit,roas,cr,tSpend,tRes,avg,value,total:L.creatives.length};
   });
 }
-const stLabel=s=>s==="Low"?"Too early":s;
+
+const stLabel=s=>s==="Losing"?"Cut":s==="Fading"?"Refresh":s==="Low"?"Too early":s;
+const pill=s=>`<span class="pill pill-${esc(s)}">${esc(stLabel(s))}</span>`;
+
 function sorted(cr){
   const q=cr.filter(c=>c.enough&&c.res>0), rest=cr.filter(c=>!(c.enough&&c.res>0));
   const f=RANK==="res"?(a,b)=>b.res-a.res||a.adj-b.adj:(a,b)=>a.adj-b.adj||b.res-a.res;
   return [...q.sort(f),...rest.sort((a,b)=>b.res-a.res||b.spend-a.spend)];
 }
-function img(c,cls){return c.thumb?`<div class="${cls}" style="background-image:url('${c.thumb}')">`:`<div class="${cls} noimg">`}
-function spark(wk,w=420,h=60){
-  const pts0=wk.map(r=>r[2]?r[1]/r[2]:null), vals=pts0.filter(v=>v!=null);
-  if(vals.length<2) return `<div class="fx">Not enough weeks with results to draw a trend.</div>`;
-  const mx=Math.max(...vals), mn=Math.min(...vals);
-  const pts=pts0.map((v,i)=>v==null?null:[i/(pts0.length-1)*w, 4+((v-mn)/(mx-mn||1))*(h-8)]).filter(Boolean);
-  return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><polyline fill="none" stroke="#17171a" stroke-width="1.5" points="${pts.map(p=>p.join(",")).join(" ")}"/>${pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="2.5" fill="#17171a"/>`).join("")}</svg>
-   <div class="fx">${wk[0][0]} to ${wk[wk.length-1][0]} · higher line = more expensive · gaps = weeks with no results</div>`;
+
+function thumbHtml(c,cls,showLabel){
+  const src=safeUrl(c.thumb);
+  const ph=`<div class="noimg-ph">${ICON_IMG}${showLabel?"<span>No preview</span>":""}</div>`;
+  if(!src) return `<div class="${cls} noimg">${ph}</div>`;
+  return `<div class="${cls}"><img src="${esc(src)}" alt="${esc(c.name)}" loading="lazy" onerror="this.parentElement.classList.add('noimg');this.remove()">${ph}</div>`;
 }
-const esc=s=>(s||"").replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
+
+function fmtWeek(iso){
+  if(!iso) return "";
+  const p=String(iso).split("-");
+  if(p.length!==3) return iso;
+  const mos=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  const m=mos[+p[1]-1]||p[1];
+  return (+p[2])+" "+m;
+}
+
+function fmtTrend(t){
+  if(Math.abs(t)<0.05) return `<span class="tr-fl">Flat</span>`;
+  const pct=Math.round(Math.abs(t)*100);
+  if(t>0) return `<span class="tr-up">+${pct}%</span>`;
+  return `<span class="tr-dn">&minus;${pct}%</span>`;
+}
+
+function trendChart(wk,cur,avg,unit){
+  const pts0=wk.map(r=>({date:r[0],spend:r[1],res:r[2],cpr:r[2]>0?r[1]/r[2]:null}));
+  const valid=pts0.filter(p=>p.cpr!=null);
+  if(valid.length<2) return `<div class="chart-empty">Not enough weeks with results to draw a weekly cost trend.</div>`;
+  const W=560, H=168, padL=54, padR=18, padT=18, padB=30;
+  const pw=W-padL-padR, ph=H-padT-padB;
+  const vals=valid.map(p=>p.cpr);
+  let mn=Math.min(...vals), mx=Math.max(...vals);
+  const showAvg=isFinite(avg)&&avg>0;
+  if(showAvg&&avg>=mn*0.6&&avg<=mx*1.4){ mn=Math.min(mn,avg); mx=Math.max(mx,avg); }
+  const span=mx-mn;
+  const yMin=Math.max(0, mn - (span?span*0.14:mn*0.2||1));
+  const yMax=mx + (span?span*0.14:mx*0.2||1);
+  const xAt=i=>pts0.length>1? padL + (i/(pts0.length-1))*pw : padL+pw/2;
+  // Higher cost = HIGHER on the chart (smaller SVG y); lower line = cheaper = better
+  const yAt=v=>padT + (1 - (v-yMin)/(yMax-yMin||1))*ph;
+
+  // Build segments broken by null (0-result) weeks
+  const segs=[];
+  let curSeg=[];
+  pts0.forEach((p,i)=>{
+    if(p.cpr!=null){ curSeg.push({...p,i,x:xAt(i),y:yAt(p.cpr)}); }
+    else if(curSeg.length){ segs.push(curSeg); curSeg=[]; }
+  });
+  if(curSeg.length) segs.push(curSeg);
+
+  const gridVals=[yMin, (yMin+yMax)/2, yMax];
+  const gridSvg=gridVals.map(v=>{
+    const y=yAt(v).toFixed(1);
+    return `<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="#232836" stroke-width="1"/>
+      <text x="${padL-8}" y="${(+y+3.5).toFixed(1)}" text-anchor="end" fill="#7f8796" font-size="10.5" font-family="Inter,sans-serif">${esc(fmt(v,cur))}</text>`;
+  }).join("");
+
+  let avgSvg="";
+  if(showAvg && avg>=yMin && avg<=yMax){
+    const ay=yAt(avg).toFixed(1);
+    avgSvg=`<line x1="${padL}" y1="${ay}" x2="${W-padR}" y2="${ay}" stroke="#7f8796" stroke-width="1.2" stroke-dasharray="4 4"/>
+      <rect x="${W-padR-72}" y="${(+ay-16).toFixed(1)}" width="72" height="15" rx="4" fill="#12141a" stroke="#2d3340" stroke-width="0.8"/>
+      <text x="${W-padR-36}" y="${(+ay-5.5).toFixed(1)}" text-anchor="middle" fill="#a5acb9" font-size="9.5" font-weight="600" font-family="Inter,sans-serif">Avg ${esc(fmt(avg,cur))}</text>`;
+  }
+
+  const areaSvg=segs.filter(s=>s.length>=2).map(s=>{
+    const d=`M${s[0].x.toFixed(1)},${(padT+ph).toFixed(1)} `+s.map(p=>`L${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ")+` L${s[s.length-1].x.toFixed(1)},${(padT+ph).toFixed(1)} Z`;
+    return `<path d="${d}" fill="rgba(243,244,246,0.06)"/>`;
+  }).join("");
+
+  const lineSvg=segs.filter(s=>s.length>=2).map(s=>
+    `<polyline fill="none" stroke="#f3f4f6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" points="${s.map(p=>p.x.toFixed(1)+","+p.y.toFixed(1)).join(" ")}"/>`
+  ).join("");
+
+  const dotsSvg=segs.flat().map(p=>
+    `<g class="pt-g" data-date="${esc(fmtWeek(p.date))}" data-cpr="${esc(fmt(p.cpr,cur))}" data-spend="${esc(fmt(p.spend,cur))}" data-res="${Math.round(p.res)}" data-unit="${esc(unit)}" data-x="${p.x.toFixed(1)}" data-y="${p.y.toFixed(1)}">
+      <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="11" fill="transparent" style="cursor:pointer"/>
+      <circle class="pt-dot" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.5" fill="#f3f4f6" stroke="#181b23" stroke-width="2"/>
+    </g>`
+  ).join("");
+
+  const step=Math.max(1,Math.ceil(pts0.length/5));
+  const xLabels=pts0.map((p,i)=>{
+    if(i!==0 && i!==pts0.length-1 && i%step!==0) return "";
+    if(i!==pts0.length-1 && pts0.length-1-i < step*0.55) return "";
+    return `<text x="${xAt(i).toFixed(1)}" y="${H-8}" text-anchor="${i===0?"start":i===pts0.length-1?"end":"middle"}" fill="#7f8796" font-size="10.5" font-family="Inter,sans-serif">${esc(fmtWeek(p.date))}</text>`;
+  }).join("");
+
+  return `<div class="chart-wrap">
+    <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Weekly cost per ${esc(unit)} trend">
+      ${gridSvg}${areaSvg}${avgSvg}${lineSvg}${dotsSvg}${xLabels}
+    </svg>
+    <div class="chart-tip" id="chartTip"></div>
+  </div>`;
+}
+
+function bindChartHover(root){
+  const wrap=root.querySelector(".chart-wrap");
+  if(!wrap) return;
+  const tip=wrap.querySelector("#chartTip");
+  const svg=wrap.querySelector("svg");
+  const showTip=g=>{
+    const d=g.dataset;
+    tip.innerHTML=`<div class="ct-d">Week of ${esc(d.date)}</div><div><strong>${esc(d.cpr)}</strong> / ${esc(d.unit)}</div><div class="ct-m">${esc(d.spend)} spent · ${esc(d.res)} ${esc(d.unit)}${+d.res===1?"":"s"}</div>`;
+    const r=svg.getBoundingClientRect();
+    const px=(+d.x/560)*r.width, py=(+d.y/168)*r.height;
+    tip.classList.add("show");
+    const tw=tip.offsetWidth||150;
+    const left=Math.max(6,Math.min(r.width-tw-6, px - tw/2));
+    const top=Math.max(4, py - (tip.offsetHeight||58) - 10);
+    tip.style.left=left+"px";
+    tip.style.top=top+"px";
+  };
+  wrap.querySelectorAll(".pt-g").forEach(g=>{
+    g.addEventListener("mouseenter",()=>showTip(g));
+    g.addEventListener("touchstart",e=>{e.preventDefault();showTip(g)},{passive:false});
+    g.addEventListener("mouseleave",()=>tip.classList.remove("show"));
+  });
+}
 
 function render(){
   DATA=build(DAYS);
   const shown=BRAND==="all"?DATA:DATA.filter(b=>b.id===BRAND);
-  const all=shown.flatMap(b=>b.cr.map(c=>({...c,brand:b})));
-  const winners=all.filter(c=>c.status==="Winner").length, losing=all.filter(c=>c.status==="Losing");
-  const usd=v=>"$"+(v>=1000?(v/1000).toFixed(1)+"k":v.toFixed(0));
-  const wasted=losing.reduce((a,c)=>a+c.spend*c.brand.fx,0);
-  $("#summary").innerHTML=`
-    <div><small>Last ${DAYS} days · ${shown.length} brand${shown.length>1?"s":""} · ${all.length} creatives with spend</small>
-      <p>${winners} creatives are beating their brand's average cost per result. ${losing.length} are spending without paying off: about ${usd(wasted)} could move to the winners.</p></div>
-    <div><small>Ad spend (≈ USD)</small><b class="num">${usd(shown.reduce((a,b)=>a+b.tSpend*b.fx,0))}</b></div>
-    <div><small>Results</small><b class="num">${shown.reduce((a,b)=>a+b.tRes,0).toLocaleString()}</b></div>
-    <div><small>Winners</small><b class="num" style="color:var(--win)">${winners}</b></div>
-    <div><small>Losing (cut)</small><b class="num" style="color:var(--lose)">${losing.length}</b></div>`;
+  const allCr=shown.flatMap(b=>b.cr.map(c=>({...c,b})));
+  const spendUSD=shown.reduce((a,b)=>a+b.tSpend*b.fx,0);
+  const totalRes=shown.reduce((a,b)=>a+b.tRes,0);
+  const counts={Winner:0,Steady:0,Fading:0,Losing:0,Low:0};
+  allCr.forEach(c=>{ if(counts[c.status]!=null) counts[c.status]++; });
+  const losingSpendUSD=allCr.filter(c=>c.status==="Losing").reduce((a,c)=>a+c.spend*c.b.fx,0);
+  const totalCr=allCr.length;
 
-  $("#brands").innerHTML=shown.map(b=>{
-    const m=v=>fmt(v,b.cur);
-    if(!b.cr.length) return `<article class="brand" data-b="${b.id}"><div class="bhead"><h2>${b.name}</h2><span class="meta">${b.total} creatives in 90 days</span></div>
-      <div class="empty">No ad spend in the last ${DAYS} days. Switch to 90 days to see its creatives.</div></article>`;
-    const s=sorted(b.cr), top=s.filter(c=>c.enough&&c.res>0).slice(0,3);
-    const flags=b.cr.filter(c=>c.status==="Losing"||c.status==="Fading").sort((x,y)=>y.spend-x.spend);
-    const row=(c,label)=>`<div class="row" data-c="${b.id}|${c.id}">${img(c,"t")}</div>
-      <div class="n">${esc(c.name)}<small class="num">${m(c.spend)} spent · ${c.res} ${b.goal.toLowerCase()} · ${m(c.cpr)} / ${b.unit}</small></div>
-      <span class="tag ${c.status}">${label||stLabel(c.status)}</span><span></span></div>`;
-    const rest=s.filter(c=>!top.includes(c)&&c.status!=="Losing"&&c.status!=="Fading"&&c.status!=="Low");
-    return `<article class="brand ${BRAND!=="all"?"open":""}" data-b="${b.id}">
-      <div class="bhead"><h2>${b.name}</h2><span class="meta">${b.cr.length} creatives running · goal: ${b.goal}${b.note?" · "+b.note:""}</span>
-        <div class="stats"><span>Spend <b class="num">${m(b.tSpend)}</b></span><span>${b.goal} <b class="num">${Math.round(b.tRes).toLocaleString()}</b></span>
-        <span>Avg cost / ${b.unit} <b class="num">${m(b.avg)}</b></span>${b.roas?`<span>ROAS <b class="num">${(b.value/b.tSpend).toFixed(2)}x</b></span>`:""}</div>
-        <button data-tog="${b.id}">${BRAND!=="all"?"Hide list":"See all"}</button></div>
-      <div class="bbody">
-        <div class="podium">${top.length?top.map((c,i)=>`
-          <div class="pc" data-c="${b.id}|${c.id}">
-            ${img(c,"img")}<span class="rank">#${i+1}</span><span class="kind">${c.kind}</span>${c.thumb?"":"No preview"}</div>
-            <h3 title="${esc(c.name)}">${esc(c.name)}</h3>
-            <div class="kpi"><span><b class="num">${m(c.cpr)}</b> / ${b.unit}</span><span class="num">${Math.round(c.res)} ${b.goal.toLowerCase()}</span></div>
-            <div class="kpi" style="margin-top:3px"><span class="num">${m(c.spend)} spent</span><span class="tag ${c.status}">${stLabel(c.status)}</span></div>
-          </div>`).join(""):`<div class="empty" style="grid-column:1/-1;padding:0">No creative has enough results in this period to rank yet.</div>`}</div>
-        <div class="side">
-          <h4>Needs attention</h4>${flags.length?flags.slice(0,4).map(c=>row(c,c.status==="Losing"?"Cut":"Refresh")).join("")
-            :`<div class="none">Nothing to cut. Every creative is at or near the brand average.</div>`}
-          ${rest.length?`<h4 style="margin-top:16px">Rest of the ranking</h4>${rest.slice(0,4).map(c=>row(c)).join("")}`:""}
+  const activeBrands=shown.filter(b=>b.cr.length>0).length;
+  const heroLine = totalCr===0
+    ? `No creative spend recorded in the last ${DAYS} days for this selection.`
+    : losingSpendUSD>0
+      ? `<span class="hl-win">${counts.Winner} winner${counts.Winner===1?"":"s"}</span> beating brand averages, while <span class="hl-lose">${fmt(losingSpendUSD,"$")}</span> went to ${counts.Losing} underperforming creative${counts.Losing===1?"":"s"} that can be shifted to top performers.`
+      : `<span class="hl-win">${counts.Winner} winner${counts.Winner===1?"":"s"}</span> leading performance across ${activeBrands} active brand${activeBrands===1?"":"s"}, with no high-spend cut candidates right now.`;
+
+  const segDefs=[
+    {k:"Winner",cls:"s-win",col:"var(--win)",lbl:"Winner"},
+    {k:"Steady",cls:"s-steady",col:"var(--steady)",lbl:"Steady"},
+    {k:"Fading",cls:"s-fade",col:"var(--fade)",lbl:"Refresh"},
+    {k:"Losing",cls:"s-lose",col:"var(--lose)",lbl:"Cut"},
+    {k:"Low",cls:"s-low",col:"var(--low)",lbl:"Too early"}
+  ];
+  const barHtml=totalCr>0
+    ? segDefs.filter(s=>counts[s.k]>0).map(s=>`<div class="health-seg ${s.cls}" style="width:${(counts[s.k]/totalCr*100).toFixed(2)}%" title="${s.lbl}: ${counts[s.k]}"></div>`).join("")
+    : "";
+  const legHtml=segDefs.map(s=>`<span class="h-item"><span class="h-dot" style="background:${s.col}"></span>${s.lbl} <b>${counts[s.k]}</b></span>`).join("");
+
+  $("#summary").innerHTML=`
+    <div class="hero-card">
+      <div>
+        <div class="eyebrow">Last ${DAYS} days · ${shown.length} brand${shown.length===1?"":"s"} · ${totalCr} creative${totalCr===1?"":"s"} with spend</div>
+        <div class="hero-text">${heroLine}</div>
+      </div>
+      <div class="health-wrap">
+        <div class="health-top">
+          <span class="health-title">Creative health breakdown</span>
+          <span class="health-total">${totalCr} total</span>
+        </div>
+        <div class="health-bar">${barHtml}</div>
+        <div class="health-legend">${legHtml}</div>
+      </div>
+    </div>
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-lbl">Ad spend (&approx; USD)</div>
+        <div class="kpi-val">${esc(fmt(spendUSD,"$"))}</div>
+        <div class="kpi-sub">Across ${activeBrands} active brand${activeBrands===1?"":"s"}</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-lbl">Results</div>
+        <div class="kpi-val">${fmtInt(totalRes)}</div>
+        <div class="kpi-sub">Combined brand goals</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-lbl">Winners</div>
+        <div class="kpi-val c-win">${counts.Winner}</div>
+        <div class="kpi-sub">15%+ cheaper than brand avg</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-lbl">Cut / Losing</div>
+        <div class="kpi-val c-lose">${counts.Losing}</div>
+        <div class="kpi-sub">${losingSpendUSD>0?esc(fmt(losingSpendUSD,"$"))+" spend to move":"No wasted spend flagged"}</div>
+      </div>
+    </div>`;
+
+  if(!shown.length || shown.every(b=>!b.cr.length)){
+    $("#brands").innerHTML=`<div class="empty-box">No creatives with spend in the last ${DAYS} days.</div>`;
+    return;
+  }
+
+  $("#brands").innerHTML=shown.filter(b=>b.cr.length).map(b=>{
+    const s=sorted(b.cr);
+    const top3=s.slice(0,3);
+    const topIds=new Set(top3.map(c=>c.id));
+    const attnAll=s.filter(c=>(c.status==="Losing"||c.status==="Fading")&&!topIds.has(c.id)).sort((x,y)=>y.spend-x.spend);
+    const attn=attnAll.slice(0,4);
+    const attnIds=new Set(attn.map(c=>c.id));
+    const restAll=s.filter(c=>!topIds.has(c.id)&&!attnIds.has(c.id));
+    const rest=restAll.slice(0,4);
+    const roasVal=b.roas&&b.tSpend>0?(b.value/b.tSpend).toFixed(2)+"x":"—";
+    const isOpen=BRAND!=="all";
+
+    const rowHtml=c=>{
+      const ratio=isFinite(c.cpr)&&isFinite(b.avg)&&b.avg>0?Math.min(100,Math.max(12,(c.cpr/(b.avg*2))*100)):c.res===0?100:25;
+      const cprTxt=isFinite(c.cpr)?fmt(c.cpr,b.cur)+"/"+b.unit:"0 "+b.goal.toLowerCase();
+      return `<div class="row-cr" data-c="${esc(b.id)}|${esc(c.id)}">
+        ${thumbHtml(c,"mini-thumb",false)}
+        <div class="row-mid">
+          <div class="row-title">${esc(c.name)}</div>
+          <div class="row-sub">${esc(fmt(c.spend,b.cur))} · ${Math.round(c.res)} ${esc(b.unit)}${Math.round(c.res)===1?"":"s"} · ${esc(cprTxt)}</div>
+          <div class="row-bar-track"><div class="row-bar-fill b-${esc(c.status)}" style="width:${ratio.toFixed(0)}%"></div></div>
+        </div>
+        ${pill(c.status)}
+      </div>`;
+    };
+
+    const podiumHtml=top3.map((c,idx)=>{
+      const isVid=(c.kind||"").toLowerCase().includes("video");
+      return `<article class="card-cr" data-c="${esc(b.id)}|${esc(c.id)}">
+        <div class="thumb-box${safeUrl(c.thumb)?"":" noimg"}">
+          ${safeUrl(c.thumb)?`<img src="${esc(safeUrl(c.thumb))}" alt="${esc(c.name)}" loading="lazy" onerror="this.parentElement.classList.add('noimg');this.remove()">`:""}
+          <div class="noimg-ph">${ICON_IMG}<span>No preview</span></div>
+          <span class="rank-badge">#${idx+1}</span>
+          <span class="type-badge">${isVid?ICON_VID_SM:ICON_IMG_SM}${esc(c.kind||"Image")}</span>
+        </div>
+        <div class="cr-info">
+          <div class="cr-name">${esc(c.name)}</div>
+          <div class="cr-cpr-row">
+            <div class="cr-cpr">${esc(fmt(c.cpr,b.cur))}<small>/ ${esc(b.unit)}</small></div>
+            ${pill(c.status)}
+          </div>
+          <div class="cr-meta">
+            <span>${Math.round(c.res)} ${esc(b.unit)}${Math.round(c.res)===1?"":"s"}</span>
+            <span>${esc(fmt(c.spend,b.cur))} spent</span>
+          </div>
+        </div>
+      </article>`;
+    }).join("");
+
+    const tableRows=s.map((c,i)=>{
+      const ctr=c.impr>0?(c.clicks/c.impr*100).toFixed(2)+"%":"—";
+      const cRoas=b.roas?(c.spend>0?(c.value/c.spend).toFixed(2)+"x":"—"):"";
+      const liveCount=c.ads.filter(a=>a.status==="ACTIVE").length;
+      return `<tr data-c="${esc(b.id)}|${esc(c.id)}">
+        <td class="num" style="color:var(--ink3)">${i+1}</td>
+        <td><div class="t-cr">${thumbHtml(c,"t-thumb",false)}<div style="min-width:0"><div class="t-name">${esc(c.name)}</div><div class="t-kind">${esc(c.kind||"Image")}</div></div></div></td>
+        <td class="r num">${esc(fmt(c.spend,b.cur))}</td>
+        <td class="r num">${fmtInt(c.res)}</td>
+        <td class="r num" style="font-weight:600">${esc(fmt(c.cpr,b.cur))}</td>
+        ${b.roas?`<td class="r num">${esc(cRoas)}</td>`:""}
+        <td class="r num">${ctr}</td>
+        <td class="r num">${fmtImpr(c.impr)}</td>
+        <td class="r num">${fmtTrend(c.trend)}</td>
+        <td class="num" style="color:var(--ink2);white-space:nowrap">${c.ads.length} ad${c.ads.length===1?"":"s"} (${liveCount} live)</td>
+        <td>${pill(c.status)}</td>
+      </tr>`;
+    }).join("");
+
+    return `<article class="brand${isOpen?" open":""}">
+      <div class="b-head">
+        <div class="b-id">
+          <div class="b-title-row">
+            <h2 class="b-name">${esc(b.name)}</h2>
+            <span class="b-goal">${esc(b.goal)}</span>
+            <span class="b-count">${b.cr.length} creative${b.cr.length===1?"":"s"} with spend</span>
+          </div>
+          ${b.note?`<div class="b-note">${esc(b.note)}</div>`:""}
+        </div>
+        <div class="b-right">
+          <div class="b-stats">
+            <div class="b-stat"><span>Spend</span><b>${esc(fmt(b.tSpend,b.cur))}</b></div>
+            <div class="b-stat"><span>${esc(b.goal)}</span><b>${fmtInt(b.tRes)}</b></div>
+            <div class="b-stat"><span>Avg / ${esc(b.unit)}</span><b>${esc(fmt(b.avg,b.cur))}</b></div>
+            ${b.roas?`<div class="b-stat"><span>ROAS</span><b>${esc(roasVal)}</b></div>`:""}
+          </div>
+          <button type="button" class="btn-tog" data-tog>${isOpen?"Hide list":"See all"}</button>
         </div>
       </div>
-      <div class="full"><table><thead><tr><th>#</th><th>Creative</th><th>Spend</th><th>${b.goal}</th><th>Cost / ${b.unit}</th>${b.roas?"<th>ROAS</th>":""}<th>CTR</th><th>Impr.</th><th>Trend</th><th>Running in</th><th>Status</th></tr></thead>
-      <tbody>${s.map((c,i)=>`<tr data-c="${b.id}|${c.id}"><td class="num">${i+1}</td><td>${c.thumb?`<span class="t" style="background-image:url('${c.thumb}')"></span>`:`<span class="t"></span>`}&nbsp; ${esc(c.name)}</td>
-        <td class="num">${m(c.spend)}</td><td class="num">${Math.round(c.res)}</td><td class="num"><b>${m(c.cpr)}</b></td>${b.roas?`<td class="num">${c.spend?(c.value/c.spend).toFixed(2)+"x":"—"}</td>`:""}
-        <td class="num">${c.impr?(c.clicks/c.impr*100).toFixed(2)+"%":"—"}</td><td class="num">${(c.impr/1000).toFixed(1)}k</td>
-        <td class="num" style="color:${c.trend>=0?"var(--win)":"var(--lose)"}">${c.trend?(c.trend>0?"▲":"▼")+" "+Math.min(999,Math.abs(c.trend*100)).toFixed(0)+"%":"—"}</td>
-        <td class="num">${c.ads.length} ad${c.ads.length>1?"s":""}</td><td><span class="tag ${c.status}">${stLabel(c.status)}</span></td></tr>`).join("")}</tbody></table></div>
-    </article>`}).join("");
+
+      <div class="b-body">
+        <div>
+          <div class="sec-lbl"><span>Top ${top3.length} creative${top3.length===1?"":"s"}</span><span>Ranked by ${RANK==="res"?"results":"confidence-adjusted cost"}</span></div>
+          <div class="podium">${podiumHtml}</div>
+        </div>
+        <div class="rail">
+          <div>
+            <div class="sec-lbl"><span>Needs attention</span><span>${attnAll.length} flagged</span></div>
+            ${attn.length?`<div class="rail-list">${attn.map(rowHtml).join("")}</div>${attnAll.length>4?`<div class="more-hint">+${attnAll.length-4} more in full list</div>`:""}`:`<div class="rail-empty">No Cut or Refresh creatives outside the top 3.</div>`}
+          </div>
+          ${rest.length?`<div>
+            <div class="sec-lbl"><span>Rest of the ranking</span><span>${restAll.length} more</span></div>
+            <div class="rail-list">${rest.map(rowHtml).join("")}</div>
+            ${restAll.length>4?`<div class="more-hint">+${restAll.length-4} more in full list</div>`:""}
+          </div>`:""}
+        </div>
+      </div>
+
+      <div class="full-wrap">
+        <div class="tbl-scroll">
+          <table class="full">
+            <thead><tr>
+              <th>#</th><th>Creative</th><th class="r">Spend</th><th class="r">${esc(b.goal)}</th><th class="r">Cost / ${esc(b.unit)}</th>
+              ${b.roas?'<th class="r">ROAS</th>':""}
+              <th class="r">CTR</th><th class="r">Impr.</th><th class="r">Trend</th><th>Running in</th><th>Status</th>
+            </tr></thead>
+            <tbody>${tableRows}</tbody>
+          </table>
+        </div>
+      </div>
+    </article>`;
+  }).join("");
+}
+
+function advice(b,c){
+  const m=v=>fmt(v,b.cur);
+  const vs=isFinite(c.cpr)&&isFinite(b.avg)&&b.avg>0?Math.round((1-c.cpr/b.avg)*100):null;
+  if(c.status==="Winner"){
+    return `Keep scaling this creative. At ${m(c.cpr)} per ${b.unit}${vs!=null&&vs>0?" ("+vs+"% cheaper than "+b.name+"'s "+m(b.avg)+" average)":""}, it is one of the strongest performers. Build 2–3 fresh variations around this same hook and angle.`;
+  }
+  if(c.status==="Fading"){
+    const drop=Math.round(Math.abs(c.trend)*100);
+    return `Performance has slipped about ${drop}% over the last two weeks. Refresh the opening hook, visual crop, or headline before cost per ${b.unit} climbs past ${b.name}'s ${m(b.avg)} average.`;
+  }
+  if(c.status==="Losing"){
+    if(c.res===0) return `Pause and reallocate budget. This creative has spent ${m(c.spend)} with 0 ${b.goal.toLowerCase()} in the last ${DAYS} days—shift that spend into your top-ranked winners.`;
+    return `Cut or cap spend. At ${m(c.cpr)} per ${b.unit} against ${b.name}'s ${m(b.avg)} average, this creative is dragging down efficiency. Move budget to stronger performers.`;
+  }
+  if(c.status==="Low"){
+    return `Too early to call. Only ${Math.round(c.res)} ${b.unit}${Math.round(c.res)===1?"":"s"} on ${m(c.spend)} spent so far—let it gather at least 3 ${b.unit}s or 2&times; the brand average cost before deciding.`;
+  }
+  return `Hold steady. Delivering ${m(c.cpr)} per ${b.unit} near ${b.name}'s ${m(b.avg)} average with stable recent efficiency. Keep running alongside new creative tests.`;
 }
 
 function openDrawer(bid,cid){
-  const b=DATA.find(x=>x.id===bid); if(!b) return; const c=b.cr.find(x=>x.id===cid); if(!c) return;
-  const m=v=>fmt(v,b.cur), rank=sorted(b.cr).indexOf(c)+1, vs=(b.avg-c.cpr)/b.avg;
-  const why=c.status==="Winner"?`Gets a ${b.unit} for ${m(c.cpr)}, ${Math.round(vs*100)}% cheaper than the ${b.name} average (${m(b.avg)}). Give it more budget, and make new versions in the same style.`
-    :c.status==="Losing"?(c.res?`Spent ${m(c.spend)} for ${Math.round(c.res)} ${b.goal.toLowerCase()}. That's ${Math.round(-vs*100)}% more expensive than the brand average. Pause it and move the budget to #1.`
-      :`Spent ${m(c.spend)} with no ${b.goal.toLowerCase()} yet, more than the brand pays for one on average. Pause it and move the budget to #1.`)
-    :c.status==="Fading"?`It was working, but it's getting fewer ${b.goal.toLowerCase()} per ${b.cur} in the last two weeks (down ${Math.abs(Math.round(c.trend*100))}%). The audience is tiring of it. Make a fresh cut.`
-    :c.status==="Low"?`Only ${m(c.spend)} spent so far. Too early to judge. Let it run before deciding.`
-    :`Close to the brand average. Keep it running; no action needed.`;
-  const media=c.thumb?`<img src="${c.thumb}">`:`<div class="noimg" style="aspect-ratio:4/5;border-radius:2px">No preview</div>`;
+  const b=DATA.find(x=>x.id===bid); if(!b) return;
+  const s=sorted(b.cr), idx=s.findIndex(x=>x.id===cid);
+  const c=s[idx]; if(!c) return;
+  const m=v=>fmt(v,b.cur);
+  const ctr=c.impr>0?(c.clicks/c.impr*100).toFixed(2)+"%":"—";
+  const roasVal=b.roas?(c.spend>0?(c.value/c.spend).toFixed(2)+"x":"—"):"";
   const live=c.ads.filter(a=>a.status==="ACTIVE").length;
-  $("#dbody").innerHTML=`<div class="dwrap"><div>${media}
-      ${c.ads[0]&&c.ads[0].link?`<p class="file" style="margin-top:10px"><a href="${c.ads[0].link}" target="_blank" rel="noopener">Open the ad preview in Facebook ↗</a></p>`:""}
-      ${c.headline||c.body?`<div class="copy">${c.headline?`<b>${esc(c.headline)}</b>`:""}${esc(c.body)}</div>`:""}</div>
-    <div class="dinfo"><div class="sub">${b.name} · rank #${rank} of ${b.cr.length} · last ${DAYS} days · ${c.kind} · first used ${c.created||"—"}</div><h2>${esc(c.name)}</h2>
-      <span class="tag ${c.status}">${stLabel(c.status)}</span>
-      <div class="grid2" style="margin-top:14px">
-        <div><small>Cost / ${b.unit}</small><b class="num">${m(c.cpr)}</b></div>
-        <div><small>${b.goal}</small><b class="num">${Math.round(c.res)}</b></div>
-        <div><small>Spend</small><b class="num">${m(c.spend)}</b></div>
-        <div><small>Impressions</small><b class="num">${c.impr.toLocaleString()}</b></div>
-        <div><small>CTR (link)</small><b class="num">${c.impr?(c.clicks/c.impr*100).toFixed(2)+"%":"—"}</b></div>
-        <div><small>${b.roas?"ROAS":"Brand avg / "+b.unit}</small><b class="num">${b.roas?(c.spend?(c.value/c.spend).toFixed(2)+"x":"—"):m(b.avg)}</b></div>
-      </div>
-      <h4>What to do</h4><div class="why">${why}</div>
-      <h4>Cost per ${b.unit}, week by week (last 90 days, lower is better)</h4>${spark(c.wk)}
-      <h4>Where it runs in Meta: ${c.ads.length} ad${c.ads.length>1?"s":""}, ${live} active, combined into this one row (spend and ${b.goal.toLowerCase()} are 90-day totals)</h4>
-      <table class="ads"><thead><tr><th>Ad name in Meta</th><th>Ad set</th><th>Campaign</th><th>Status</th><th>Spend</th><th>${b.goal}</th><th></th></tr></thead>
-      <tbody>${[...c.ads].sort((x,y)=>y.spend-x.spend).map(a=>`<tr><td>${esc(a.name)}</td><td>${esc(a.adset)}</td><td>${esc(a.campaign)}</td><td>${a.status==="ACTIVE"?"Active":"Off"}</td>
-        <td class="num">${m(a.spend)}</td><td class="num">${Math.round(a.res)}</td><td>${a.link?`<a href="${a.link}" target="_blank" rel="noopener">Preview</a>`:""}</td></tr>`).join("")}</tbody></table>
-    </div></div>`;
-  document.body.classList.add("dr");
-}
-const close=()=>{document.body.classList.remove("dr");$("#dbody").innerHTML=""};
+  const previewLink=safeUrl((c.ads.find(a=>a.link)||{}).link||"");
+  const isExternal=/^https?:\/\//i.test(previewLink);
 
-Object.keys(LIVE).forEach(id=>$("#brandSel").insertAdjacentHTML("beforeend",`<option value="${id}">${(META[id]||{name:id}).name}</option>`));
+  $("#dcrumb").textContent=`${b.name} · Rank #${idx+1} of ${s.length} · Last ${DAYS} days · ${c.kind||"Image"}${c.created?" · First used "+c.created:""}`;
+
+  $("#dbody").innerHTML=`<div class="d-grid">
+    <div class="d-left">
+      ${thumbHtml(c,"d-thumb",true)}
+      ${isExternal?`<a class="ext-link" href="${esc(previewLink)}" target="_blank" rel="noopener noreferrer">Open ad preview in Meta ${ICON_EXT}</a>`:""}
+      ${(c.headline||c.body)?`<div class="copy-box">
+        ${c.headline?`<div><div class="copy-lbl">Headline</div><div class="copy-hl">${esc(c.headline)}</div></div>`:""}
+        ${c.body?`<div><div class="copy-lbl">Primary ad copy</div><div class="copy-bd">${esc(c.body)}</div></div>`:""}
+      </div>`:""}
+    </div>
+    <div class="d-right">
+      <div class="d-head">
+        <h2 class="d-title">${esc(c.name)}</h2>
+        ${pill(c.status)}
+      </div>
+      <div class="d-kpis${b.roas?" has-roas":""}">
+        <div class="d-kpi"><span>Cost / ${esc(b.unit)}</span><b>${esc(m(c.cpr))}</b></div>
+        <div class="d-kpi"><span>${esc(b.goal)}</span><b>${fmtInt(c.res)}</b></div>
+        <div class="d-kpi"><span>Spend</span><b>${esc(m(c.spend))}</b></div>
+        ${b.roas?`<div class="d-kpi"><span>ROAS</span><b>${esc(roasVal)}</b></div>`:""}
+        <div class="d-kpi"><span>Impressions</span><b>${fmtImpr(c.impr)}</b></div>
+        <div class="d-kpi"><span>CTR (link)</span><b>${ctr}</b></div>
+        <div class="d-kpi"><span>Brand avg / ${esc(b.unit)}</span><b>${esc(m(b.avg))}</b></div>
+      </div>
+      <div class="todo-box t-${esc(c.status)}">
+        <div class="todo-lbl">What to do</div>
+        <div class="todo-txt">${advice(b,c)}</div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-top">
+          <div class="chart-title">Weekly cost per ${esc(b.unit)}</div>
+          <div class="chart-sub">Lower line = cheaper ${esc(b.unit)}s · Hover dots for details</div>
+        </div>
+        ${trendChart(c.wk,b.cur,b.avg,b.unit)}
+      </div>
+      <div class="ads-sec">
+        <div>
+          <div class="ads-title">Where it runs in Meta</div>
+          <div class="ads-sub">${c.ads.length} ad${c.ads.length===1?"":"s"}, ${live} active, combined into this row (spend and ${esc(b.goal.toLowerCase())} are 90-day totals)</div>
+        </div>
+        <div class="ads-wrap">
+          <table class="ads">
+            <thead><tr><th>Ad name</th><th>Ad set</th><th>Campaign</th><th>Status</th><th class="r">Spend</th><th class="r">${esc(b.goal)}</th><th></th></tr></thead>
+            <tbody>${[...c.ads].sort((x,y)=>y.spend-x.spend).map(a=>{
+              const al=safeUrl(a.link);
+              const okExt=/^https?:\/\//i.test(al);
+              return `<tr>
+                <td>${esc(a.name)}</td>
+                <td>${esc(a.adset)}</td>
+                <td>${esc(a.campaign)}</td>
+                <td><span class="ad-st ${a.status==="ACTIVE"?"ad-on":"ad-off"}">${a.status==="ACTIVE"?"Active":"Off"}</span></td>
+                <td class="r num">${esc(m(a.spend))}</td>
+                <td class="r num">${fmtInt(a.res)}</td>
+                <td>${okExt?`<a class="ad-prev" href="${esc(al)}" target="_blank" rel="noopener noreferrer">Preview</a>`:""}</td>
+              </tr>`;
+            }).join("")}</tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>`;
+
+  bindChartHover($("#dbody"));
+  document.body.classList.add("dr");
+  try{ history.replaceState(null,"","#c="+encodeURIComponent(bid+"|"+cid)); }catch(_){}
+}
+
+const close=()=>{
+  document.body.classList.remove("dr");
+  $("#dbody").innerHTML="";
+  if(location.hash.startsWith("#c=")){
+    try{ history.replaceState(null,"",location.pathname+location.search); }catch(_){}
+  }
+};
+
+Object.keys(LIVE).forEach(id=>$("#brandSel").insertAdjacentHTML("beforeend",`<option value="${esc(id)}">${esc((META[id]||{name:id}).name)}</option>`));
 $("#brandSel").onchange=e=>{BRAND=e.target.value;render()};
 $("#rankSel").onchange=e=>{RANK=e.target.value;render()};
-$("#period").onclick=e=>{const d=e.target.dataset.d;if(!d)return;DAYS=+d;document.querySelectorAll("#period button").forEach(x=>x.classList.toggle("on",x===e.target));render()};
+$("#period").onclick=e=>{
+  const btn=e.target.closest("button[data-d]");
+  if(!btn) return;
+  DAYS=+btn.dataset.d;
+  document.querySelectorAll("#period button").forEach(x=>x.classList.toggle("on",x===btn));
+  render();
+};
 document.addEventListener("click",e=>{
-  if(e.target.closest("a"))return;
-  const t=e.target.closest("[data-tog]"); if(t){const a=t.closest(".brand");a.classList.toggle("open");t.textContent=a.classList.contains("open")?"Hide list":"See all";return}
-  const c=e.target.closest("[data-c]"); if(c){const [b,id]=c.dataset.c.split("|");openDrawer(b,id)}
+  if(e.target.closest("a")) return;
+  const t=e.target.closest("[data-tog]");
+  if(t){
+    const a=t.closest(".brand");
+    a.classList.toggle("open");
+    t.textContent=a.classList.contains("open")?"Hide list":"See all";
+    return;
+  }
+  const c=e.target.closest("[data-c]");
+  if(c){
+    const [b,id]=c.dataset.c.split("|");
+    openDrawer(b,id);
+  }
 });
-$("#scrim").onclick=close; $("#dclose").onclick=close; document.addEventListener("keydown",e=>e.key==="Escape"&&close());
+$("#scrim").onclick=close;
+$("#dclose").onclick=close;
+document.addEventListener("keydown",e=>e.key==="Escape"&&close());
 render();
-if(location.hash.startsWith('#c=')){const [b,id]=decodeURIComponent(location.hash.slice(3)).split('|');openDrawer(b,id)}
+if(location.hash.startsWith("#c=")){
+  const parts=decodeURIComponent(location.hash.slice(3)).split("|");
+  if(parts.length>=2) openDrawer(parts[0],parts.slice(1).join("|"));
+}
 </script>
 </body>
 </html>
