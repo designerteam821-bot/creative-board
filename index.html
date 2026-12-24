@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Winning creatives · Creative Performance Dashboard</title>
+<title>Creative Team Dashboard · Creative Performance Dashboard</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -510,6 +510,60 @@ td.t-spark{text-align:center;width:92px}
   .rank-badge{border-color:rgba(255,255,255,0.18);color:#f3f4f6}
   .type-badge{border-color:rgba(255,255,255,0.16);color:#dbe0e8}
 }
+/* ---------- Home navigation (v5): clickable title + "All brands" back pill ---------- */
+.home-lockup{appearance:none;-webkit-appearance:none;display:inline-flex;align-items:center;gap:9px;margin:-4px -8px;padding:4px 8px;border:0;border-radius:10px;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer;min-width:0;transition:background .15s,opacity .15s}
+.home-lockup:hover{background:var(--hoverbg)}
+.home-lockup:active{opacity:.8}
+.home-lockup:focus-visible{outline:2px solid var(--ink2);outline-offset:2px}
+.home-mark{width:26px;height:26px;flex:0 0 26px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;background:var(--card2);border:1px solid var(--rule2);color:var(--ink)}
+.home-mark svg{display:block}
+.allbrands-btn{display:inline-flex;align-items:center;gap:7px;align-self:flex-start;height:32px;padding:0 14px 0 11px;border-radius:999px;border:1px solid var(--rule2);background:var(--card);color:var(--ink);font:500 12.5px/1 Inter,"Segoe UI",sans-serif;cursor:pointer;white-space:nowrap;transition:border-color .15s,background .15s,transform .15s}
+.allbrands-btn[hidden]{display:none}
+.allbrands-btn:hover{border-color:var(--hover);background:var(--card2)}
+.allbrands-btn:hover .ab-arrow{transform:translateX(-2px)}
+.allbrands-btn:focus-visible{outline:2px solid var(--ink2);outline-offset:2px}
+.allbrands-btn .ab-arrow{display:inline-flex;transition:transform .15s}
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))){
+  .allbrands-btn{background:rgba(24,27,35,0.62);border-color:rgba(255,255,255,0.10);box-shadow:inset 0 1px 0 rgba(255,255,255,0.07);-webkit-backdrop-filter:blur(14px) saturate(150%);backdrop-filter:blur(14px) saturate(150%)}
+  .allbrands-btn:hover{background:rgba(34,38,50,0.72);border-color:rgba(255,255,255,0.18)}
+  html[data-theme="light"] .allbrands-btn{background:rgba(255,255,255,0.66);border-color:rgba(17,19,24,0.12);box-shadow:inset 0 1px 0 rgba(255,255,255,0.9),0 1px 2px rgba(17,19,24,0.04)}
+  html[data-theme="light"] .allbrands-btn:hover{background:rgba(255,255,255,0.86);border-color:rgba(17,19,24,0.22)}
+}
+@media(max-width:760px){
+  .home-lockup h1{font-size:16px;white-space:nowrap}
+  .home-mark{width:24px;height:24px;flex-basis:24px}
+}
+
+/* ---------- Status tag guide (v5) ---------- */
+.tag-guide{background:var(--card);border:1px solid var(--rule);border-radius:14px;color:var(--ink2)}
+.tag-guide>summary{list-style:none;display:flex;align-items:center;gap:10px;padding:12px 16px;cursor:pointer;border-radius:14px;user-select:none}
+.tag-guide>summary::-webkit-details-marker{display:none}
+.tag-guide>summary:focus-visible{outline:2px solid var(--ink2);outline-offset:2px}
+.tg-q{width:20px;height:20px;flex:0 0 20px;border-radius:999px;border:1px solid var(--rule2);display:inline-flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:600;color:var(--ink2);background:var(--card2)}
+.tg-title{font-size:13.5px;font-weight:600;color:var(--ink);letter-spacing:-0.01em}
+.tg-sub{font-size:12px;color:var(--ink3)}
+.tg-mini{margin-left:auto;display:inline-flex;gap:4px}
+.tg-mini i{width:8px;height:8px;border-radius:999px;display:inline-block}
+.tg-chev{display:inline-flex;color:var(--ink3);transition:transform .18s;margin-left:6px}
+.tag-guide[open] .tg-chev{transform:rotate(180deg)}
+.tg-body{padding:0 16px 14px}
+.tg-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.tg-item{border:1px solid var(--rule);border-radius:11px;padding:11px 12px;background:var(--card2);min-width:0}
+.tg-item .pill{margin-bottom:8px}
+.tg-item p{font-size:12px;line-height:1.5;color:var(--ink2);margin:0}
+.tg-item p b{color:var(--ink);font-weight:600}
+.tg-act{display:block;margin-top:5px;color:var(--ink3)}
+.tg-note{margin:10px 2px 0;font-size:11.5px;line-height:1.45;color:var(--ink3)}
+main:has(#allBrandsBtn:not([hidden])){gap:16px}
+@media(max-width:1080px){.tg-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){
+  .tg-grid{grid-template-columns:1fr;gap:8px}
+  .tg-item{padding:10px 12px}
+  .tag-guide>summary{padding:11px 14px;flex-wrap:wrap;gap:8px}
+  .tg-sub{display:none}
+  .tg-body{padding:0 12px 12px}
+}
+
 </style>
 <script>
 try{var t=localStorage.getItem("cb_theme");document.documentElement.setAttribute("data-theme",t==="light"?"light":"dark");}catch(e){document.documentElement.setAttribute("data-theme","dark");}
@@ -660,7 +714,10 @@ body.locked{overflow:hidden}
 <header>
   <div class="bar">
     <div class="title-wrap">
-      <h1>Winning creatives</h1>
+      <button type="button" class="home-lockup" id="homeBtn" aria-label="Go to Creative Team Dashboard overview" title="Back to overview">
+        <span class="home-mark" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><rect x="3.5" y="13.5" width="3.8" height="7" rx="1.6" fill="currentColor" opacity="0.45"/><rect x="10.1" y="9.5" width="3.8" height="11" rx="1.6" fill="currentColor" opacity="0.78"/><rect x="16.7" y="6.5" width="3.8" height="14" rx="1.6" fill="currentColor"/><circle cx="18.6" cy="3.6" r="2.1" fill="#7aa2ff"/></svg></span>
+        <h1>Creative Team Dashboard</h1>
+      </button>
       <span class="live-pill"><span class="live-dot" aria-hidden="true"></span><span>Live Meta data · pulled 24 Dec 2026</span></span>
     </div>
     <div class="controls">
@@ -692,7 +749,27 @@ body.locked{overflow:hidden}
 </header>
 
 <main>
+  <button type="button" class="allbrands-btn" id="allBrandsBtn" hidden aria-label="Back to all brands overview"><span class="ab-arrow" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M13 8H3M7 4L3 8l4 4"/></svg></span><span>All brands</span></button>
   <section id="summary" class="sum-grid" aria-label="Overview"></section>
+  <details class="tag-guide" id="tagGuide" open aria-label="Status tag guide">
+    <summary>
+      <span class="tg-q" aria-hidden="true">?</span>
+      <span class="tg-title" id="tgTitle">What these tags mean</span>
+      <span class="tg-sub">How each creative gets its status, compared with its own brand average</span>
+      <span class="tg-mini" aria-hidden="true"><i style="background:var(--win)"></i><i style="background:var(--steady)"></i><i style="background:var(--fade)"></i><i style="background:var(--lose)"></i><i style="background:var(--low)"></i></span>
+      <span class="tg-chev" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg></span>
+    </summary>
+    <div class="tg-body">
+      <div class="tg-grid">
+        <div class="tg-item"><span class="pill pill-Winner">Winner</span><p>Enough data (at least 3 results, or spend of at least 2&times; the brand&rsquo;s average cost per result), adjusted cost per result at or below 85% of the brand average, and efficiency not down 20% or more in the last 2 weeks.<span class="tg-act">Scale or keep running.</span></p></div>
+        <div class="tg-item"><span class="pill pill-Steady">Steady</span><p>Enough data, adjusted cost per result near the brand average (between the Winner and Cut thresholds), and efficiency not down 20% or more recently.<span class="tg-act">Keep monitoring.</span></p></div>
+        <div class="tg-item"><span class="pill pill-Fading">Refresh</span><p>Enough data, and efficiency (results per unit of spend) dropped 20% or more in the last 2 weeks compared with the earlier weeks in the selected window.<span class="tg-act">Test fresh hooks or variants before fatigue hurts performance.</span></p></div>
+        <div class="tg-item"><span class="pill pill-Losing">Cut</span><p>Either 0 results after spending more than 80% of the brand&rsquo;s average cost per result, or enough data with an adjusted cost per result more than 40% worse (over 1.4&times;) than the brand average.<span class="tg-act">Pause or cap, and move budget to winners.</span></p></div>
+        <div class="tg-item"><span class="pill pill-Low">Too early</span><p>Fewer than 3 results and spend under 2&times; the brand&rsquo;s average cost per result.<span class="tg-act">Let it gather more data before judging.</span></p></div>
+      </div>
+      <p class="tg-note">Adjusted cost per result = (spend + 3 &times; brand average cost per result) &divide; (results + 3). It smooths small sample sizes toward the brand average, using the selected 7/30/90-day window.</p>
+    </div>
+  </details>
   <section id="leader" class="lb" aria-label="Brand leaderboard" hidden></section>
   <section id="brands" class="brands" aria-label="Brand rankings"></section>
   <section class="status-card" aria-label="Connection status">
@@ -983,6 +1060,8 @@ function renderLeader(){
 }
 
 function render(){
+  $("#allBrandsBtn").hidden = BRAND==="all";
+  syncTagGuide();
   DATA=build(DAYS);
   renderLeader();
   DATA=build(DAYS);
@@ -1342,6 +1421,32 @@ document.addEventListener("keydown",e=>e.key==="Escape"&&close());
   });
   sync();
 })();
+/* Home navigation: title lockup + "All brands" pill return to the Overview without reloading (session stays unlocked). */
+function goHome(){
+  if(document.body.classList.contains("dr")) close();
+  else if(location.hash.startsWith("#c=")){ try{ history.replaceState(null,"",location.pathname+location.search); }catch(_){} }
+  BRAND="all";
+  $("#brandSel").value="all";
+  render();
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+$("#homeBtn").onclick=goHome;
+$("#allBrandsBtn").onclick=goHome;
+
+/* Status tag guide: default open on Overview, collapsed "Tag guide" on a brand view, until the user toggles it. */
+let TG_USER=null;
+(function(){
+  const tg=$("#tagGuide");
+  if(tg) tg.addEventListener("toggle",()=>{ if(String(tg.open)!==tg.dataset.auto) TG_USER=tg.open; });
+})();
+function syncTagGuide(){
+  const tg=$("#tagGuide"); if(!tg) return;
+  const want = TG_USER!=null ? TG_USER : BRAND==="all";
+  tg.dataset.auto=want?"true":"false";
+  tg.open=want;
+  $("#tgTitle").textContent = BRAND==="all" ? "What these tags mean" : "Tag guide";
+}
+
 render();
 if(location.hash.startsWith("#c=")){
   const parts=decodeURIComponent(location.hash.slice(3)).split("|");
