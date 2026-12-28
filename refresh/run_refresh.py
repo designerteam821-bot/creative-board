@@ -1,6 +1,6 @@
 """Daily refresh: pull Meta data via Composio (read-only), rebuild the locked dashboard.
 Env: COMPOSIO_KEY. Run from repo root. Exits non-zero (leaving the site untouched) on any error."""
-import io, json, os, re, sys, time, zipfile, urllib.request, datetime
+import hashlib, io, json, os, re, sys, time, zipfile, urllib.request, datetime
 sys.path.insert(0, os.path.dirname(__file__))
 from mcp_client import MCP
 import cells
@@ -37,7 +37,16 @@ def main():
     step(m, "INSIGHTS", cells.INSIGHTS)
     step(m, "ADS", cells.ADS)
     step(m, "BUILD", cells.BUILD)
-    have = sorted(os.listdir(os.path.join(ROOT, "thumbs")))
+    thumbs_dir = os.path.join(ROOT, "thumbs")
+    KNOWN_PLACEHOLDER_SHA256 = {"24c0e4d10da03ecd77e472a9cef73b1b0599a565016344e042ae95466aeecb87"}
+    have = []
+    for fn in sorted(os.listdir(thumbs_dir)):
+        fp = os.path.join(thumbs_dir, fn)
+        if not os.path.isfile(fp):
+            continue
+        if hashlib.sha256(open(fp, "rb").read()).hexdigest() in KNOWN_PLACEHOLDER_SHA256:
+            continue
+        have.append(fn)
     text = step(m, "THUMBS", cells.THUMBS.replace("__HAVE__", json.dumps(have)))
     urls = re.findall(r'https://[^\s"\'\\]+', text.split("BUNDLE_URL", 1)[1].replace("\\/", "/"))
     if not urls: sys.exit("No bundle URL; site left unchanged.")

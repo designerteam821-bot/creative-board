@@ -1,6 +1,6 @@
 # Python cells run inside the Composio remote workbench (read-only Meta GETs only).
 COMMON = r'''
-import json, os, time, collections, hashlib, zipfile, requests
+import json, os, re, time, collections, hashlib, zipfile, requests
 from concurrent.futures import ThreadPoolExecutor
 W="/mnt/files/cpd"; os.makedirs(W,exist_ok=True)
 ACCTS={"pcs":"act_875118592237179","lifebridge":"act_317585070641417","hopes":"act_1241836840200118","scalingcraft":"act_829199903235456","coral":"act_444305749503636","i4i":"act_2316531299183341","lcuc":"act_944944004613222","nmpcg":"act_2064692070820041","stealth":"act_1278071210742819","postpixel":"act_1167240022032644","essential":"act_1233040253825416","apex":"act_2383094255431738","cura":"act_2519809968469010","soto":"act_1633792225119801"}
@@ -33,7 +33,7 @@ print("ERRORS" if errs else "STEP_OK", json.dumps(errs)[:1500], sum(len(v["d90"]
 
 ADS = COMMON + r'''
 R=json.load(open(W+"/insights.json"))
-CF="creative.thumbnail_width(600).thumbnail_height(600){id,name,title,body,video_id,image_hash,image_url,thumbnail_url,object_type,asset_feed_spec{videos,images}}"
+CF="creative.thumbnail_width(600).thumbnail_height(600){id,name,title,body,video_id,image_hash,image_url,thumbnail_url,object_type,product_set_id,object_story_spec,asset_feed_spec{videos,images,link_urls,promotional_metadata}}"
 tasks=[]
 for k,a in ACCTS.items():
     ids=sorted({r["ad_id"] for r in R[k]["d90"][0]})
@@ -45,6 +45,9 @@ def run(t):
         r,e=proxy_execute("GET",f"/{a}/ads","metaads",query_params=q)
         if isinstance(r,dict) and "data" in r: return k,r["data"],None
         time.sleep(2)
+    q["fields"]="id,name,effective_status,created_time,preview_shareable_link,creative.thumbnail_width(600).thumbnail_height(600){id,name,title,body,video_id,image_hash,image_url,thumbnail_url,object_type,asset_feed_spec{videos,images}}"
+    r,e=proxy_execute("GET",f"/{a}/ads","metaads",query_params=q)
+    if isinstance(r,dict) and "data" in r: return k,r["data"],None
     return k,[],str(e or r)[:200]
 with ThreadPoolExecutor(10) as ex: out=list(ex.map(run,tasks))
 ADS={}; errs=[]
@@ -75,14 +78,34 @@ def ckey(ad):
     if afs.get("images"): return "i"+str(afs["images"][0].get("hash"))
     return "c"+str(c.get("id"))
 def pick_thumb(c,k):
+    oss=c.get("object_story_spec") or {}
+    ld=oss.get("link_data") or {}
+    vd=oss.get("video_data") or {}
     if k.startswith("i") and c.get("image_url"): return c["image_url"]
     if c.get("thumbnail_url"): return c["thumbnail_url"]
+    if ld.get("picture"): return ld["picture"]
+    if vd.get("image_url"): return vd["image_url"]
+    for ch in (ld.get("child_attachments") or []):
+        if ch.get("picture"): return ch["picture"]
     afs=c.get("asset_feed_spec") or {}
     for im in (afs.get("images") or []):
         if im.get("url"): return im["url"]
-    for vd in (afs.get("videos") or []):
-        if vd.get("thumbnail_url"): return vd["thumbnail_url"]
+    for v in (afs.get("videos") or []):
+        if v.get("thumbnail_url"): return v["thumbnail_url"]
     return c.get("image_url") or ""
+def pick_dest_url(c):
+    oss=c.get("object_story_spec") or {}
+    td=oss.get("template_data") or {}
+    ld=oss.get("link_data") or {}
+    vd=oss.get("video_data") or {}
+    afs=c.get("asset_feed_spec") or {}
+    cands=[td.get("link"), ld.get("link"), (vd.get("call_to_action") or {}).get("value",{}).get("link")]
+    for lu in (afs.get("link_urls") or []):
+        if isinstance(lu,dict) and lu.get("website_url"): cands.append(lu["website_url"])
+    for u in cands:
+        if isinstance(u,str) and u.startswith(("http://","https://")) and "{{" not in u:
+            return u
+    return ""
 OUT={}
 for b,(keys,label) in RES.items():
     G={}
@@ -104,13 +127,16 @@ for b,(keys,label) in RES.items():
         ads=sorted(g["ads"].values(),key=lambda a:-a["spend"])
         top=ADS.get(ads[0]["id"],{}) if ads else {}
         c=top.get("creative",{}) or {}
+        afs=c.get("asset_feed_spec") or {}
+        pm=afs.get("promotional_metadata") or {}
         clean_ads=[]
         for a in ads:
             row={kk:(round(vv,2) if isinstance(vv,float) else vv) for kk,vv in a.items() if kk!="m"}
             row["m"]={p:[round(x,2) for x in v] for p,v in a["m"].items()}
             clean_ads.append(row)
         lst.append({"key":k,"name":ads[0]["name"] if ads else k,"type":"Video" if k.startswith("v") else "Image","headline":c.get("title") or "","body":(c.get("body") or "")[:220],
-            "thumb_url":pick_thumb(c,k),"created":top.get("created_time","")[:10],
+            "thumb_url":pick_thumb(c,k),"product_set_id":str(c.get("product_set_id") or ""),"catalog_id":str(pm.get("product_catalog_id") or ""),"dest_url":pick_dest_url(c),
+            "created":top.get("created_time","")[:10],
             "active":any(a["status"]=="ACTIVE" for a in ads),"m":{p:[round(x,2) for x in v] for p,v in g["m"].items()},
             "wk":sorted([[d,round(s,2),r] for d,(s,r) in g["wk"].items()]),"ads":clean_ads})
     OUT[b]={"label":label,"creatives":lst}
@@ -118,18 +144,18 @@ json.dump(OUT,open(W+"/data.json","w"))
 print("STEP_OK", {b:len(v["creatives"]) for b,v in OUT.items()})
 '''
 
-# HAVE placeholder is replaced with the list of thumbnail files already in the site.
+# HAVE placeholder is replaced with the list of verified non-placeholder thumbnail files already in the site.
 THUMBS = COMMON + r'''
 from PIL import Image, ImageStat
 HAVE=set(__HAVE__)
 OUT=json.load(open(W+"/data.json"))
 T=W+"/thumbs"; os.makedirs(T,exist_ok=True)
 for f in os.listdir(T): os.remove(T+"/"+f)
-jobs=[]
-for b,v in OUT.items():
-    for c in v["creatives"]:
-        fn=b+"_"+hashlib.md5(c["key"].encode()).hexdigest()[:10]+".jpg"; c["thumb"]="thumbs/"+fn
-        if fn not in HAVE and c.get("thumb_url"): jobs.append((c["thumb_url"],fn))
+
+PLACEHOLDER_URL_MARKERS=("75341531_494485104475166_",)
+CAT_CACHE={}
+PAGE_CACHE={}
+
 def is_placeholder(im):
     try:
         st=ImageStat.Stat(im)
@@ -140,25 +166,93 @@ def is_placeholder(im):
         return all(abs(px[0]-234)<=12 and abs(px[1]-233)<=12 and abs(px[2]-229)<=12 for px in corners)
     except Exception:
         return False
-def dl(j):
-    u,fn=j
+
+def save_valid_image(url, out_path, min_dim=80):
+    if not url or any(m in url for m in PLACEHOLDER_URL_MARKERS): return False
     try:
-        r=requests.get(u,timeout=20)
-        if r.ok and len(r.content)>500:
-            p=T+"/"+fn; open(p,"wb").write(r.content)
-            im=Image.open(p).convert("RGB")
-            if is_placeholder(im):
-                os.remove(p); return False
-            im.thumbnail((520,520)); im.save(p,"JPEG",quality=80); return True
-    except Exception: pass
+        r=requests.get(url,timeout=18,headers={"User-Agent":"Mozilla/5.0"})
+        if not r.ok or len(r.content)<500: return False
+        open(out_path,"wb").write(r.content)
+        im=Image.open(out_path).convert("RGB")
+        if min(im.size)<min_dim or is_placeholder(im):
+            os.remove(out_path); return False
+        im.thumbnail((520,520)); im.save(out_path,"JPEG",quality=80); return True
+    except Exception:
+        if os.path.exists(out_path):
+            try: os.remove(out_path)
+            except Exception: pass
+        return False
+
+def catalog_image_urls(obj_id):
+    if not obj_id: return []
+    if obj_id in CAT_CACHE: return CAT_CACHE[obj_id]
+    urls=[]
+    try:
+        r,e=proxy_execute("GET",f"/{obj_id}/products","metaads",query_params={"fields":"image_url","limit":"5"})
+        if not e and isinstance(r,dict) and isinstance(r.get("data"),list):
+            for it in r["data"]:
+                u=it.get("image_url")
+                if isinstance(u,str) and u.startswith(("http://","https://")): urls.append(u)
+    except Exception:
+        pass
+    CAT_CACHE[obj_id]=urls
+    return urls
+
+def page_image_urls(dest_url):
+    if not dest_url: return []
+    if dest_url in PAGE_CACHE: return PAGE_CACHE[dest_url]
+    urls=[]
+    try:
+        r=requests.get(dest_url,timeout=12,headers={"User-Agent":"Mozilla/5.0"})
+        if r.ok and r.text:
+            txt=r.text
+            for pat in (
+                r'<meta[^>]+(?:property|name)=[\x22\x27](?:og:image|og:image:secure_url|twitter:image)[\x22\x27][^>]+content=[\x22\x27](https?://[^\x22\x27]+)[\x22\x27]',
+                r'<meta[^>]+content=[\x22\x27](https?://[^\x22\x27]+)[\x22\x27][^>]+(?:property|name)=[\x22\x27](?:og:image|og:image:secure_url|twitter:image)[\x22\x27]',
+            ):
+                for m in re.findall(pat,txt,re.I):
+                    if m not in urls: urls.append(m)
+            raw=re.findall(r'https?://[^\x22\x27\s<>()]+\.(?:jpg|jpeg|png|webp)(?:\?[^\x22\x27\s<>()]*)?',txt,re.I)
+            scored=[]
+            for u in raw:
+                lu=u.lower()
+                if any(bad in lu for bad in ("favicon","logo","icon","sprite","avatar","pixel","tracking","1x1")): continue
+                prio=0 if any(g in lu for g in ("product-images","cdn/shop/files","cdn/shop/products","products/","catalog")) else 1
+                if u not in urls: scored.append((prio,u))
+            scored.sort(key=lambda x:x[0])
+            for _,u in scored[:8]:
+                if u not in urls: urls.append(u)
+    except Exception:
+        pass
+    PAGE_CACHE[dest_url]=urls[:10]
+    return PAGE_CACHE[dest_url]
+
+jobs=[]
+for b,v in OUT.items():
+    for c in v["creatives"]:
+        fn=b+"_"+hashlib.md5(c["key"].encode()).hexdigest()[:10]+".jpg"; c["thumb"]="thumbs/"+fn
+        if fn not in HAVE and (c.get("thumb_url") or c.get("product_set_id") or c.get("catalog_id")):
+            jobs.append((c.get("thumb_url",""), c.get("product_set_id",""), c.get("catalog_id",""), c.get("dest_url",""), fn))
+
+def dl(j):
+    u,ps_id,cat_id,dest_url,fn=j
+    p=T+"/"+fn
+    if u and save_valid_image(u,p,min_dim=80): return True
+    for cid in (ps_id, cat_id):
+        for cu in catalog_image_urls(cid):
+            if save_valid_image(cu,p,min_dim=120): return True
+    if ps_id or cat_id or (u and any(m in u for m in PLACEHOLDER_URL_MARKERS)):
+        for pu in page_image_urls(dest_url):
+            if save_valid_image(pu,p,min_dim=200): return True
     return False
-with ThreadPoolExecutor(24) as ex: ok=list(ex.map(dl,jobs))
+
+with ThreadPoolExecutor(16) as ex: ok=list(ex.map(dl,jobs))
 new=set(os.listdir(T))
 for b,v in OUT.items():
     for c in v["creatives"]:
         fn=c["thumb"].split("/")[1]
         if fn not in new and fn not in HAVE: c["thumb"]=""
-        c.pop("thumb_url",None)
+        for tmp in ("thumb_url","product_set_id","catalog_id","dest_url"): c.pop(tmp,None)
 json.dump(OUT,open(W+"/data.json","w"))
 zp="/home/user/cpd_bundle.zip"; z=zipfile.ZipFile(zp,"w",zipfile.ZIP_DEFLATED)
 z.write(W+"/data.json","data.json")

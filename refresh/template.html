@@ -119,6 +119,9 @@ header{position:sticky;top:0;z-index:30;background:var(--paper);border-bottom:1p
 h1{font-size:18px;font-weight:600;letter-spacing:-0.02em;color:var(--ink);line-height:1.2}
 .live-pill{display:inline-flex;align-items:center;gap:7px;padding:4px 10px;border-radius:999px;background:var(--card);border:1px solid var(--rule);font-size:12px;font-weight:500;color:var(--ink2);white-space:nowrap}
 .live-dot{width:7px;height:7px;border-radius:50%;background:var(--win);flex-shrink:0}
+.fresh-pill{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;background:var(--card2);border:1px solid var(--rule);font-size:11.5px;font-weight:500;color:var(--ink2);white-space:nowrap;line-height:1.35;cursor:help}
+.fresh-dot{width:6px;height:6px;border-radius:50%;background:var(--win);flex-shrink:0;box-shadow:0 0 0 3px var(--winbg)}
+@media(max-width:760px){.fresh-pill{font-size:11px;padding:3px 8px}}
 
 .controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .ctrl-group{display:inline-flex;align-items:center;gap:7px}
@@ -627,6 +630,7 @@ try{var t=localStorage.getItem("cb_theme");document.documentElement.setAttribute
         <span class="home-mark" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><rect x="3.5" y="13.5" width="3.8" height="7" rx="1.6" fill="currentColor" opacity="0.45"/><rect x="10.1" y="9.5" width="3.8" height="11" rx="1.6" fill="currentColor" opacity="0.78"/><rect x="16.7" y="6.5" width="3.8" height="14" rx="1.6" fill="currentColor"/><circle cx="18.6" cy="3.6" r="2.1" fill="#7aa2ff"/></svg></span>
         <h1>Meta Dashboard</h1>
       </button>
+      <span class="fresh-pill" id="freshPill" title="Meta data · refreshes automatically about every hour"><span class="fresh-dot" aria-hidden="true"></span><span id="freshTxt">Live Meta data</span></span>
     </div>
     <div class="controls">
       <label class="ctrl-group">
@@ -674,7 +678,7 @@ try{var t=localStorage.getItem("cb_theme");document.documentElement.setAttribute
       <div class="st-row"><div class="st-k">Ad &rarr; creative matching</div><div class="st-v">Ads grouped by the exact video or image they run across campaigns and ad sets.</div><span class="st-tag st-done">Done</span></div>
       <div class="st-row"><div class="st-k">Ready to add (Roshan connection)</div><div class="st-v">Merchant City Medical Group, Ginger Bee Tea, Legacy Portable Restrooms, and REMPUB are now visible with active spend. Pending team assignment and goal confirmation.</div><span class="st-tag st-need">Pending</span></div>
       <div class="st-row"><div class="st-k">No spend in the last 90 days</div><div class="st-v">Uplift Path, PCS Lumberton. They appear automatically as soon as ads run.</div><span class="st-tag st-wait">Waiting</span></div>
-      <div class="st-row"><div class="st-k">Daily refresh &amp; hosting</div><div class="st-v">Data refreshes automatically every night at 12 AM IST on GitHub Pages.</div><span class="st-tag st-done">Done</span></div>
+      <div class="st-row"><div class="st-k">Daily refresh &amp; hosting</div><div class="st-v">Data refreshes automatically about every hour on GitHub Pages.</div><span class="st-tag st-done">Done</span></div>
     </div>
   </section>
 </main>
@@ -708,6 +712,22 @@ const fmt=(v,cur)=>isFinite(v)?cur+(v>=1000?(v/1000).toFixed(1)+"k":v.toFixed(v<
 const fmtInt=v=>Math.round(v).toLocaleString("en-US");
 const fmtImpr=v=>v>=1e6?(v/1e6).toFixed(1)+"M":v>=1000?(v/1000).toFixed(1)+"k":String(Math.round(v));
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+const cleanTpl=s=>{
+  if(!s) return "";
+  const map={
+    "product.name":"Product name from catalog",
+    "product.brand":"Brand from catalog",
+    "product.price":"Price from catalog",
+    "product.current_price":"Price from catalog",
+    "product.description":"Product description from catalog"
+  };
+  return String(s).replace(/\{\{\s*([a-zA-Z0-9_.]+)\s*\}\}/g,(_,k)=>{
+    const low=k.toLowerCase();
+    if(map[low]) return map[low];
+    const last=low.split(".").pop().replace(/_/g," ");
+    return (last?last[0].toUpperCase()+last.slice(1):"Value")+" from catalog";
+  });
+};
 const safeUrl=u=>{
   if(!u||typeof u!=="string") return "";
   const t=u.trim();
@@ -732,7 +752,7 @@ function build(days){
       const rate=w=>{const s=w.reduce((x,r)=>x+r[1],0);return s?w.reduce((x,r)=>x+r[2],0)/s:null};
       const ra=rate(a), rz=rate(z);
       const trend = ra&&rz!=null ? (rz-ra)/ra : 0;
-      return {id:c.key,name:c.name||c.headline||"Untitled",kind:c.type,thumb:c.thumb,headline:c.headline,body:c.body,created:c.created,active:c.active,
+      return {id:c.key,name:cleanTpl(c.name||c.headline||"Untitled"),kind:c.type,thumb:c.thumb,headline:cleanTpl(c.headline),body:cleanTpl(c.body),created:c.created,active:c.active,
         spend,res,impr,clicks,value,cpr:res?spend/res:Infinity,trend,ads:c.ads,wk:c.wk};
     });
     const tSpend=cr.reduce((a,c)=>a+c.spend,0), tRes=cr.reduce((a,c)=>a+c.res,0), value=cr.reduce((a,c)=>a+c.value,0);
@@ -1639,6 +1659,13 @@ function goHome(){
 $("#homeBtn").onclick=goHome;
 $("#allBrandsBtn").onclick=goHome;
 
+(function(){
+  const m=document.querySelector('meta[name="data-pulled"]');
+  const raw=(m&&m.getAttribute("content")||"").trim();
+  const ts=raw.replace(/^pulled\s+/i,"").trim();
+  const el=document.getElementById("freshTxt");
+  if(el&&ts) el.textContent="Updated "+ts;
+})();
 render();
 if(location.hash.startsWith("#c=")){
   const parts=decodeURIComponent(location.hash.slice(3)).split("|");
