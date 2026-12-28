@@ -1,6 +1,6 @@
 """Daily refresh: pull Meta data via Composio (read-only), rebuild the locked dashboard.
 Env: COMPOSIO_KEY. Run from repo root. Exits non-zero (leaving the site untouched) on any error."""
-import hashlib, io, json, os, re, sys, time, zipfile, urllib.request, datetime
+import hashlib, io, json, os, re, subprocess, sys, time, zipfile, urllib.request, datetime
 sys.path.insert(0, os.path.dirname(__file__))
 from mcp_client import MCP
 import cells
@@ -72,6 +72,15 @@ def main():
         if n.startswith("thumbs/") and n.endswith(".jpg") and "/" not in n[7:] and ".." not in n:
             open(os.path.join(ROOT, "thumbs", n[7:]), "wb").write(z.read(n))
     open(os.path.join(WORK, "data.js"), "w", encoding="utf-8").write("window.LIVE=" + json.dumps(data, separators=(",", ":")) + ";")
+    # Enrich with specific public Meta Ad Library IDs and backfill missing ad thumbnails (fail-soft)
+    adlib_script = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ad_library.mjs")
+    if os.path.isfile(adlib_script):
+        try:
+            r = subprocess.run(["node", adlib_script], cwd=ROOT, timeout=480, check=False)
+            if r.returncode != 0:
+                print(f"[ad_library] exited with code {r.returncode}; continuing with Meta data")
+        except Exception as e:
+            print(f"[ad_library] skipped (fail-soft): {e}")
     today = (datetime.datetime.utcnow() + datetime.timedelta(hours=5, minutes=30)).strftime("%-d %b %Y") if os.name != "nt" else datetime.date.today().strftime("%d %b %Y").lstrip("0")
     open(os.path.join(WORK, "pulled.txt"), "w").write(today)
     print("OK", len(data), "brands", total, "creatives, pulled", today)

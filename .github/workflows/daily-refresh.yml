@@ -23,10 +23,11 @@ jobs:
           python-version: "3.12"
       - uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "22"
       - name: Pull Meta data (read-only) via Composio
         env:
           COMPOSIO_KEY: ${{ secrets.COMPOSIO_KEY }}
+          DASH_PASSWORD: ${{ secrets.DASH_PASSWORD }}
         run: python refresh/run_refresh.py
       - name: Rebuild locked dashboard
         env:

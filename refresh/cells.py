@@ -33,7 +33,7 @@ print("ERRORS" if errs else "STEP_OK", json.dumps(errs)[:1500], sum(len(v["d90"]
 
 ADS = COMMON + r'''
 R=json.load(open(W+"/insights.json"))
-CF="creative.thumbnail_width(600).thumbnail_height(600){id,name,title,body,video_id,image_hash,image_url,thumbnail_url,object_type,actor_id,effective_object_story_id,product_set_id,object_story_spec,asset_feed_spec{videos,images,promotional_metadata}}"
+CF="creative.thumbnail_width(600).thumbnail_height(600){id,name,title,body,video_id,image_hash,image_url,thumbnail_url,object_type,actor_id,effective_object_story_id,product_set_id,object_story_spec,asset_feed_spec{videos,images,bodies,titles,promotional_metadata}}"
 CF_MIN="creative.thumbnail_width(600).thumbnail_height(600){id,name,title,body,video_id,image_hash,image_url,thumbnail_url,object_type,asset_feed_spec{videos,images}}"
 tasks=[]
 for k,a in ACCTS.items():
@@ -137,11 +137,19 @@ for b,(keys,label) in RES.items():
             row={kk:(round(vv,2) if isinstance(vv,float) else vv) for kk,vv in a.items() if kk!="m"}
             row["m"]={p:[round(x,2) for x in v] for p,v in a["m"].items()}
             clean_ads.append(row)
-        item={"key":k,"name":ads[0]["name"] if ads else k,"type":"Video" if k.startswith("v") else "Image","headline":c.get("title") or "","body":(c.get("body") or "")[:220],
+        oss=c.get("object_story_spec") or {}
+        ld=oss.get("link_data") or {}; vd=oss.get("video_data") or {}; td=oss.get("template_data") or {}
+        afs_b=[x.get("text","") for x in (afs.get("bodies") or []) if isinstance(x,dict) and x.get("text")]
+        afs_t=[x.get("text","") for x in (afs.get("titles") or []) if isinstance(x,dict) and x.get("text")]
+        hl=c.get("title") or (afs_t[0] if afs_t else "") or ld.get("name") or vd.get("title") or td.get("name") or ""
+        bd=c.get("body") or (afs_b[0] if afs_b else "") or ld.get("message") or vd.get("message") or td.get("message") or ""
+        item={"key":k,"name":ads[0]["name"] if ads else k,"type":"Video" if k.startswith("v") else "Image","headline":hl,"body":bd[:220],
             "thumb_url":pick_thumb(c,k),"product_set_id":str(c.get("product_set_id") or ""),"catalog_id":str(pm.get("product_catalog_id") or ""),
             "created":top.get("created_time","")[:10],
             "active":any(a["status"]=="ACTIVE" for a in ads),"m":{p:[round(x,2) for x in v] for p,v in g["m"].items()},
             "wk":sorted([[d,round(s,2),r] for d,(s,r) in g["wk"].items()]),"ads":clean_ads}
+        if len(afs_b)>1: item["alt_bodies"]=[x[:220] for x in afs_b[1:8]]
+        if len(afs_t)>1: item["alt_titles"]=[x[:140] for x in afs_t[1:8]]
         raw_items.append((item,pid))
     brand_pid=pid_counts.most_common(1)[0][0] if pid_counts else ""
     lst=[]
