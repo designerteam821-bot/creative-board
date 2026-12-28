@@ -1,6 +1,6 @@
 # Python cells run inside the Composio remote workbench (read-only Meta GETs only).
 COMMON = r'''
-import json, os, re, time, collections, hashlib, zipfile, requests
+import json, os, time, collections, hashlib, zipfile, requests
 from concurrent.futures import ThreadPoolExecutor
 W="/mnt/files/cpd"; os.makedirs(W,exist_ok=True)
 ACCTS={"pcs":"act_875118592237179","lifebridge":"act_317585070641417","hopes":"act_1241836840200118","scalingcraft":"act_829199903235456","coral":"act_444305749503636","i4i":"act_2316531299183341","lcuc":"act_944944004613222","nmpcg":"act_2064692070820041","stealth":"act_1278071210742819","postpixel":"act_1167240022032644","essential":"act_1233040253825416","apex":"act_2383094255431738","cura":"act_2519809968469010","soto":"act_1633792225119801"}
@@ -33,7 +33,8 @@ print("ERRORS" if errs else "STEP_OK", json.dumps(errs)[:1500], sum(len(v["d90"]
 
 ADS = COMMON + r'''
 R=json.load(open(W+"/insights.json"))
-CF="creative.thumbnail_width(600).thumbnail_height(600){id,name,title,body,video_id,image_hash,image_url,thumbnail_url,object_type,product_set_id,object_story_spec,asset_feed_spec{videos,images,link_urls,promotional_metadata}}"
+CF="creative.thumbnail_width(600).thumbnail_height(600){id,name,title,body,video_id,image_hash,image_url,thumbnail_url,object_type,actor_id,effective_object_story_id,product_set_id,object_story_spec,asset_feed_spec{videos,images,promotional_metadata}}"
+CF_MIN="creative.thumbnail_width(600).thumbnail_height(600){id,name,title,body,video_id,image_hash,image_url,thumbnail_url,object_type,asset_feed_spec{videos,images}}"
 tasks=[]
 for k,a in ACCTS.items():
     ids=sorted({r["ad_id"] for r in R[k]["d90"][0]})
@@ -45,7 +46,7 @@ def run(t):
         r,e=proxy_execute("GET",f"/{a}/ads","metaads",query_params=q)
         if isinstance(r,dict) and "data" in r: return k,r["data"],None
         time.sleep(2)
-    q["fields"]="id,name,effective_status,created_time,preview_shareable_link,creative.thumbnail_width(600).thumbnail_height(600){id,name,title,body,video_id,image_hash,image_url,thumbnail_url,object_type,asset_feed_spec{videos,images}}"
+    q["fields"]="id,name,effective_status,created_time,preview_shareable_link,"+CF_MIN
     r,e=proxy_execute("GET",f"/{a}/ads","metaads",query_params=q)
     if isinstance(r,dict) and "data" in r: return k,r["data"],None
     return k,[],str(e or r)[:200]
@@ -93,18 +94,13 @@ def pick_thumb(c,k):
     for v in (afs.get("videos") or []):
         if v.get("thumbnail_url"): return v["thumbnail_url"]
     return c.get("image_url") or ""
-def pick_dest_url(c):
+def pick_page_id(c):
     oss=c.get("object_story_spec") or {}
-    td=oss.get("template_data") or {}
-    ld=oss.get("link_data") or {}
-    vd=oss.get("video_data") or {}
-    afs=c.get("asset_feed_spec") or {}
-    cands=[td.get("link"), ld.get("link"), (vd.get("call_to_action") or {}).get("value",{}).get("link")]
-    for lu in (afs.get("link_urls") or []):
-        if isinstance(lu,dict) and lu.get("website_url"): cands.append(lu["website_url"])
-    for u in cands:
-        if isinstance(u,str) and u.startswith(("http://","https://")) and "{{" not in u:
-            return u
+    eos=str(c.get("effective_object_story_id") or "")
+    eos_pid=eos.split("_",1)[0] if "_" in eos else ""
+    for cand in (c.get("actor_id"), oss.get("page_id"), eos_pid):
+        s=str(cand or "").strip()
+        if s.isdigit() and 5<=len(s)<=25: return s
     return ""
 OUT={}
 for b,(keys,label) in RES.items():
@@ -122,29 +118,45 @@ for b,(keys,label) in RES.items():
     for r in R[b]["wk"][0]:
         ad=ADS.get(r["ad_id"],{}); k=ckey(ad) if ad else "a"+r["ad_id"]
         if k in G: w=G[k]["wk"][r["date_start"]]; w[0]+=float(r["spend"]); w[1]+=acts(r,keys)
-    lst=[]
+    pid_counts=collections.Counter()
+    raw_items=[]
     for k,g in G.items():
         ads=sorted(g["ads"].values(),key=lambda a:-a["spend"])
         top=ADS.get(ads[0]["id"],{}) if ads else {}
         c=top.get("creative",{}) or {}
         afs=c.get("asset_feed_spec") or {}
         pm=afs.get("promotional_metadata") or {}
+        pid=pick_page_id(c)
+        if not pid:
+            for a in ads[1:]:
+                pid=pick_page_id((ADS.get(a["id"],{}) or {}).get("creative",{}) or {})
+                if pid: break
+        if pid: pid_counts[pid]+=1
         clean_ads=[]
         for a in ads:
             row={kk:(round(vv,2) if isinstance(vv,float) else vv) for kk,vv in a.items() if kk!="m"}
             row["m"]={p:[round(x,2) for x in v] for p,v in a["m"].items()}
             clean_ads.append(row)
-        lst.append({"key":k,"name":ads[0]["name"] if ads else k,"type":"Video" if k.startswith("v") else "Image","headline":c.get("title") or "","body":(c.get("body") or "")[:220],
-            "thumb_url":pick_thumb(c,k),"product_set_id":str(c.get("product_set_id") or ""),"catalog_id":str(pm.get("product_catalog_id") or ""),"dest_url":pick_dest_url(c),
+        item={"key":k,"name":ads[0]["name"] if ads else k,"type":"Video" if k.startswith("v") else "Image","headline":c.get("title") or "","body":(c.get("body") or "")[:220],
+            "thumb_url":pick_thumb(c,k),"product_set_id":str(c.get("product_set_id") or ""),"catalog_id":str(pm.get("product_catalog_id") or ""),
             "created":top.get("created_time","")[:10],
             "active":any(a["status"]=="ACTIVE" for a in ads),"m":{p:[round(x,2) for x in v] for p,v in g["m"].items()},
-            "wk":sorted([[d,round(s,2),r] for d,(s,r) in g["wk"].items()]),"ads":clean_ads})
+            "wk":sorted([[d,round(s,2),r] for d,(s,r) in g["wk"].items()]),"ads":clean_ads}
+        raw_items.append((item,pid))
+    brand_pid=pid_counts.most_common(1)[0][0] if pid_counts else ""
+    lst=[]
+    for item,pid in raw_items:
+        if pid and pid!=brand_pid: item["pid"]=pid
+        lst.append(item)
     OUT[b]={"label":label,"creatives":lst}
+    if brand_pid: OUT[b]["page_id"]=brand_pid
 json.dump(OUT,open(W+"/data.json","w"))
 print("STEP_OK", {b:len(v["creatives"]) for b,v in OUT.items()})
 '''
 
 # HAVE placeholder is replaced with the list of verified non-placeholder thumbnail files already in the site.
+# Only uses images from the ad itself: creative's own media or that ad's own Meta product set.
+# Never scrapes external websites or reuses unrelated images.
 THUMBS = COMMON + r'''
 from PIL import Image, ImageStat
 HAVE=set(__HAVE__)
@@ -154,7 +166,6 @@ for f in os.listdir(T): os.remove(T+"/"+f)
 
 PLACEHOLDER_URL_MARKERS=("75341531_494485104475166_",)
 CAT_CACHE={}
-PAGE_CACHE={}
 
 def is_placeholder(im):
     try:
@@ -198,52 +209,20 @@ def catalog_image_urls(obj_id):
     CAT_CACHE[obj_id]=urls
     return urls
 
-def page_image_urls(dest_url):
-    if not dest_url: return []
-    if dest_url in PAGE_CACHE: return PAGE_CACHE[dest_url]
-    urls=[]
-    try:
-        r=requests.get(dest_url,timeout=12,headers={"User-Agent":"Mozilla/5.0"})
-        if r.ok and r.text:
-            txt=r.text
-            for pat in (
-                r'<meta[^>]+(?:property|name)=[\x22\x27](?:og:image|og:image:secure_url|twitter:image)[\x22\x27][^>]+content=[\x22\x27](https?://[^\x22\x27]+)[\x22\x27]',
-                r'<meta[^>]+content=[\x22\x27](https?://[^\x22\x27]+)[\x22\x27][^>]+(?:property|name)=[\x22\x27](?:og:image|og:image:secure_url|twitter:image)[\x22\x27]',
-            ):
-                for m in re.findall(pat,txt,re.I):
-                    if m not in urls: urls.append(m)
-            raw=re.findall(r'https?://[^\x22\x27\s<>()]+\.(?:jpg|jpeg|png|webp)(?:\?[^\x22\x27\s<>()]*)?',txt,re.I)
-            scored=[]
-            for u in raw:
-                lu=u.lower()
-                if any(bad in lu for bad in ("favicon","logo","icon","sprite","avatar","pixel","tracking","1x1")): continue
-                prio=0 if any(g in lu for g in ("product-images","cdn/shop/files","cdn/shop/products","products/","catalog")) else 1
-                if u not in urls: scored.append((prio,u))
-            scored.sort(key=lambda x:x[0])
-            for _,u in scored[:8]:
-                if u not in urls: urls.append(u)
-    except Exception:
-        pass
-    PAGE_CACHE[dest_url]=urls[:10]
-    return PAGE_CACHE[dest_url]
-
 jobs=[]
 for b,v in OUT.items():
     for c in v["creatives"]:
         fn=b+"_"+hashlib.md5(c["key"].encode()).hexdigest()[:10]+".jpg"; c["thumb"]="thumbs/"+fn
         if fn not in HAVE and (c.get("thumb_url") or c.get("product_set_id") or c.get("catalog_id")):
-            jobs.append((c.get("thumb_url",""), c.get("product_set_id",""), c.get("catalog_id",""), c.get("dest_url",""), fn))
+            jobs.append((c.get("thumb_url",""), c.get("product_set_id",""), c.get("catalog_id",""), fn))
 
 def dl(j):
-    u,ps_id,cat_id,dest_url,fn=j
+    u,ps_id,cat_id,fn=j
     p=T+"/"+fn
     if u and save_valid_image(u,p,min_dim=80): return True
-    for cid in (ps_id, cat_id):
+    for cid in (ps_id,):
         for cu in catalog_image_urls(cid):
             if save_valid_image(cu,p,min_dim=120): return True
-    if ps_id or cat_id or (u and any(m in u for m in PLACEHOLDER_URL_MARKERS)):
-        for pu in page_image_urls(dest_url):
-            if save_valid_image(pu,p,min_dim=200): return True
     return False
 
 with ThreadPoolExecutor(16) as ex: ok=list(ex.map(dl,jobs))
@@ -252,7 +231,7 @@ for b,v in OUT.items():
     for c in v["creatives"]:
         fn=c["thumb"].split("/")[1]
         if fn not in new and fn not in HAVE: c["thumb"]=""
-        for tmp in ("thumb_url","product_set_id","catalog_id","dest_url"): c.pop(tmp,None)
+        for tmp in ("thumb_url","product_set_id","catalog_id"): c.pop(tmp,None)
 json.dump(OUT,open(W+"/data.json","w"))
 zp="/home/user/cpd_bundle.zip"; z=zipfile.ZipFile(zp,"w",zipfile.ZIP_DEFLATED)
 z.write(W+"/data.json","data.json")

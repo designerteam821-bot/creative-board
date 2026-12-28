@@ -39,12 +39,22 @@ def main():
     step(m, "BUILD", cells.BUILD)
     thumbs_dir = os.path.join(ROOT, "thumbs")
     KNOWN_PLACEHOLDER_SHA256 = {"24c0e4d10da03ecd77e472a9cef73b1b0599a565016344e042ae95466aeecb87"}
-    have = []
+    # Images previously scraped from brand websites; never reuse them.
+    SCRAPED_SHA256 = {
+        "11a4c783ff6e700f574e5813f58a71bced6a37445a76b5228315764cd1ef0dda",
+        "d297017ace39845491cf7a1dfd4a5b6077da6f4d2261cdfb437ba9a7aec39002",
+        "e62076e77c760d334444632b8c6e847a4680750a092de1a3b7047970fdca88aa",
+    }
+    have, scraped = [], []
     for fn in sorted(os.listdir(thumbs_dir)):
         fp = os.path.join(thumbs_dir, fn)
         if not os.path.isfile(fp):
             continue
-        if hashlib.sha256(open(fp, "rb").read()).hexdigest() in KNOWN_PLACEHOLDER_SHA256:
+        digest = hashlib.sha256(open(fp, "rb").read()).hexdigest()
+        if digest in KNOWN_PLACEHOLDER_SHA256:
+            continue
+        if digest in SCRAPED_SHA256:
+            scraped.append(fn)
             continue
         have.append(fn)
     text = step(m, "THUMBS", cells.THUMBS.replace("__HAVE__", json.dumps(have)))
@@ -56,6 +66,8 @@ def main():
     total = sum(len(v["creatives"]) for v in data.values())
     if len(data) < 10 or total < 100:
         sys.exit(f"Sanity check failed ({len(data)} brands, {total} creatives); site left unchanged.")
+    for fn in scraped:
+        os.remove(os.path.join(thumbs_dir, fn))
     for n in z.namelist():
         if n.startswith("thumbs/") and n.endswith(".jpg") and "/" not in n[7:] and ".." not in n:
             open(os.path.join(ROOT, "thumbs", n[7:]), "wb").write(z.read(n))

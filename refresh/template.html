@@ -358,6 +358,9 @@ table.ads td:first-child{color:var(--ink);font-weight:500}
 .ad-on{background:var(--winbg);color:var(--win)}
 .ad-off{background:var(--lowbg);color:var(--low)}
 .ad-prev{color:var(--ink);font-weight:500;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--rule2)}
+.ad-links{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.ext-link-pub{background:transparent;color:var(--ink2)}
+.ext-link-pub:hover{color:var(--ink);border-color:var(--hover)}
 .ad-prev:hover{text-decoration-color:var(--ink)}
 
 /* Brand monogram */
@@ -735,7 +738,17 @@ const safeUrl=u=>{
   if(/^[a-zA-Z0-9._\/\-]+$/.test(t)&&!t.startsWith("//")) return t;
   return "";
 };
-const thumbSrc=u=>{const s=safeUrl(u);return s.startsWith("thumbs/")?s+"?v=2":s;};
+const thumbSrc=u=>{const s=safeUrl(u);return s.startsWith("thumbs/")?s+"?v=3":s;};
+const safeAdLibUrl=u=>{
+  if(!u||typeof u!=="string") return "";
+  const t=u.trim();
+  return /^https:\/\/www\.facebook\.com\/ads\/library\/\?[a-zA-Z0-9_=&%-]+$/.test(t)?t:"";
+};
+const adLibUrl=pid=>{
+  const id=String(pid||"").trim();
+  if(!/^\d{5,25}$/.test(id)) return "";
+  return safeAdLibUrl("https://www.facebook.com/ads/library/?active_status=all&ad_type=all&country=ALL&view_all_page_id="+id+"&search_type=page&media_type=all");
+};
 
 const ICON_IMG='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>';
 const ICON_VID_SM='<svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><polygon points="5,3.5 13,8 5,12.5"/></svg>';
@@ -753,7 +766,7 @@ function build(days){
       const rate=w=>{const s=w.reduce((x,r)=>x+r[1],0);return s?w.reduce((x,r)=>x+r[2],0)/s:null};
       const ra=rate(a), rz=rate(z);
       const trend = ra&&rz!=null ? (rz-ra)/ra : 0;
-      return {id:c.key,name:cleanTpl(c.name||c.headline||"Untitled"),kind:c.type,thumb:c.thumb,headline:cleanTpl(c.headline),body:cleanTpl(c.body),created:c.created,active:c.active,
+      return {id:c.key,name:cleanTpl(c.name||c.headline||"Untitled"),kind:c.type,thumb:c.thumb,headline:cleanTpl(c.headline),body:cleanTpl(c.body),created:c.created,active:c.active,pid:c.pid||L.page_id||"",
         spend,res,impr,clicks,value,cpr:res?spend/res:Infinity,trend,ads:c.ads,wk:c.wk};
     });
     const tSpend=cr.reduce((a,c)=>a+c.spend,0), tRes=cr.reduce((a,c)=>a+c.res,0), value=cr.reduce((a,c)=>a+c.value,0);
@@ -767,7 +780,7 @@ function build(days){
       else if(c.trend<=-0.2) c.status="Fading";
       else c.status="Steady";
     });
-    return {id,name:M.name,cur:M.cur,fx:M.fx||1,note:M.note,goal,unit,roas,cr,tSpend,tRes,avg,value,total:L.creatives.length};
+    return {id,name:M.name,cur:M.cur,fx:M.fx||1,note:M.note,goal,unit,roas,cr,tSpend,tRes,avg,value,total:L.creatives.length,page_id:L.page_id||""};
   });
 }
 
@@ -1463,6 +1476,7 @@ function openDrawer(bid,cid){
   const live=c.ads.filter(a=>a.status==="ACTIVE").length;
   const previewLink=safeUrl((c.ads.find(a=>a.link)||{}).link||"");
   const isExternal=/^https?:\/\//i.test(previewLink);
+  const libUrl=adLibUrl(c.pid||b.page_id);
 
   $("#dcrumb").textContent=`${b.name} · Rank #${idx+1} of ${s.length} · Last ${DAYS} days · ${c.kind||"Image"}${c.created?" · First used "+c.created:""}`;
 
@@ -1470,6 +1484,7 @@ function openDrawer(bid,cid){
     <div class="d-left">
       ${thumbHtml(c,"d-thumb",true)}
       ${isExternal?`<a class="ext-link" href="${esc(previewLink)}" target="_blank" rel="noopener noreferrer">Open ad preview in Meta ${ICON_EXT}</a>`:""}
+      ${libUrl?`<a class="ext-link ext-link-pub" href="${esc(libUrl)}" target="_blank" rel="noopener noreferrer" title="Public Meta Ad Library page for this brand (no ad account login required; Meta shows active ads and EU/political archives)">View brand in Ad Library ${ICON_EXT}</a>`:""}
       ${(c.headline||c.body)?`<div class="copy-box">
         ${c.headline?`<div><div class="copy-lbl">Headline</div><div class="copy-hl">${esc(c.headline)}</div></div>`:""}
         ${c.body?`<div><div class="copy-lbl">Primary ad copy</div><div class="copy-bd">${esc(c.body)}</div></div>`:""}
@@ -1518,7 +1533,7 @@ function openDrawer(bid,cid){
                 <td><span class="ad-st ${a.status==="ACTIVE"?"ad-on":"ad-off"}">${a.status==="ACTIVE"?"Active":"Off"}</span></td>
                 <td class="r num">${esc(m(a._am.spend))}</td>
                 <td class="r num">${fmtInt(a._am.res)}</td>
-                <td>${okExt?`<a class="ad-prev" href="${esc(al)}" target="_blank" rel="noopener noreferrer">Preview</a>`:""}</td>
+                <td>${okExt?`<a class="ad-prev" href="${esc(al)}" target="_blank" rel="noopener noreferrer">Preview</a>`:(libUrl?`<a class="ad-prev" href="${esc(libUrl)}" target="_blank" rel="noopener noreferrer" title="Public brand page in Meta Ad Library">Ad Library</a>`:"")}</td>
               </tr>`;
             }).join("")}</tbody>
           </table>
