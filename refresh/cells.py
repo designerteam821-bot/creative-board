@@ -22,12 +22,12 @@ def pull(acct, extra):
     return out,None
 def job(k):
     a=ACCTS[k]; res={}
-    for name,ex in [("d7",{"date_preset":"last_7d"}),("d30",{"date_preset":"last_30d"}),("d90",{"date_preset":"last_90d"}),("wk",{"date_preset":"last_90d","time_increment":"7"})]:
+    for name,ex in [("d7",{"date_preset":"last_7d"}),("d30",{"date_preset":"last_30d"}),("d90",{"date_preset":"last_90d"}),("wk",{"date_preset":"last_90d","time_increment":"7"}),("d1",{"date_preset":"yesterday"})]:
         res[name]=pull(a,ex)
     return k,res
 with ThreadPoolExecutor(10) as ex: R=dict(ex.map(job,ACCTS))
 json.dump(R,open(W+"/insights.json","w"))
-errs={k:{n:x[1] for n,x in v.items() if x[1]} for k,v in R.items()}; errs={k:v for k,v in errs.items() if v}
+errs={k:{n:x[1] for n,x in v.items() if x[1] and n!="d1"} for k,v in R.items()}  # a failed yesterday pull never blocks the refresh; errs={k:v for k,v in errs.items() if v}
 print("ERRORS" if errs else "STEP_OK", json.dumps(errs)[:1500], sum(len(v["d90"][0]) for v in R.values()))
 '''
 
@@ -103,21 +103,32 @@ def pick_page_id(c):
         if s.isdigit() and 5<=len(s)<=25: return s
     return ""
 OUT={}
+D1_DATES={}
 for b,(keys,label) in RES.items():
     G={}
-    for per in ["d7","d30","d90"]:
+    # "d1" = yesterday (last full day). Only added when the yesterday pull succeeded for this brand,
+    # so a failed pull leaves the data in the old shape and the dashboard hides the Yesterday view.
+    d1r=R[b].get("d1")
+    has_d1=isinstance(d1r,(list,tuple)) and len(d1r)==2 and not d1r[1] and isinstance(d1r[0],list)
+    PERS=["d7","d30","d90"]+(["d1"] if has_d1 else [])
+    for per in PERS:
         for r in R[b][per][0]:
             ad=ADS.get(r["ad_id"],{}); k=ckey(ad) if ad else "a"+r["ad_id"]
-            g=G.setdefault(k,{"key":k,"ads":{},"m":{p:[0,0,0,0,0] for p in ["d7","d30","d90"]},"wk":collections.defaultdict(lambda:[0,0])})
+            g=G.setdefault(k,{"key":k,"ads":{},"m":{p:[0,0,0,0,0] for p in PERS},"wk":collections.defaultdict(lambda:[0,0])})
             sp=float(r["spend"]); rs=acts(r,keys); imp=float(r.get("impressions",0)); clk=float(r.get("inline_link_clicks",0) or 0); val=acts(r,keys,"action_values") if b in("stealth","essential","soto") else 0
             m=g["m"][per]; m[0]+=sp; m[1]+=rs; m[2]+=imp; m[3]+=clk; m[4]+=val
-            a=g["ads"].setdefault(r["ad_id"],{"id":r["ad_id"],"name":r.get("ad_name"),"campaign":r.get("campaign_name"),"adset":r.get("adset_name"),"status":ad.get("effective_status"),"link":ad.get("preview_shareable_link"),"spend":0,"res":0,"m":{p:[0,0,0,0,0] for p in ["d7","d30","d90"]}})
+            a=g["ads"].setdefault(r["ad_id"],{"id":r["ad_id"],"name":r.get("ad_name"),"campaign":r.get("campaign_name"),"adset":r.get("adset_name"),"status":ad.get("effective_status"),"link":ad.get("preview_shareable_link"),"spend":0,"res":0,"m":{p:[0,0,0,0,0] for p in PERS}})
             am=a["m"][per]; am[0]+=sp; am[1]+=rs; am[2]+=imp; am[3]+=clk; am[4]+=val
             if per=="d90":
                 a["spend"]+=sp; a["res"]+=rs
     for r in R[b]["wk"][0]:
         ad=ADS.get(r["ad_id"],{}); k=ckey(ad) if ad else "a"+r["ad_id"]
         if k in G: w=G[k]["wk"][r["date_start"]]; w[0]+=float(r["spend"]); w[1]+=acts(r,keys)
+    d1_date=""
+    if has_d1:
+        dd=collections.Counter(r.get("date_start") for r in d1r[0] if r.get("date_start"))
+        if dd: d1_date=dd.most_common(1)[0][0]
+        D1_DATES[b]=d1_date
     pid_counts=collections.Counter()
     raw_items=[]
     for k,g in G.items():
@@ -158,6 +169,16 @@ for b,(keys,label) in RES.items():
         lst.append(item)
     OUT[b]={"label":label,"creatives":lst}
     if brand_pid: OUT[b]["page_id"]=brand_pid
+    if has_d1:
+        # yesterday's date (YYYY-MM-DD, ad-account timezone); filled below if this brand had no spend yesterday
+        OUT[b]["d1_date"]=d1_date
+        ys=d1r[0]
+        OUT[b]["d1_total"]=[round(sum(float(r.get("spend",0)) for r in ys),2), round(sum(acts(r,keys) for r in ys),2)]
+if D1_DATES:
+    known=collections.Counter(d for d in D1_DATES.values() if d)
+    fallback=known.most_common(1)[0][0] if known else ""
+    for b in D1_DATES:
+        if not OUT[b]["d1_date"] and fallback: OUT[b]["d1_date"]=fallback
 json.dump(OUT,open(W+"/data.json","w"))
 print("STEP_OK", {b:len(v["creatives"]) for b,v in OUT.items()})
 '''
