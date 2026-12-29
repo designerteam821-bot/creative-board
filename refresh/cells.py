@@ -27,7 +27,8 @@ def job(k):
     return k,res
 with ThreadPoolExecutor(10) as ex: R=dict(ex.map(job,ACCTS))
 json.dump(R,open(W+"/insights.json","w"))
-errs={k:{n:x[1] for n,x in v.items() if x[1] and n!="d1"} for k,v in R.items()}  # a failed yesterday pull never blocks the refresh; errs={k:v for k,v in errs.items() if v}
+# a failed yesterday pull never blocks the refresh
+errs={k:{n:x[1] for n,x in v.items() if x[1] and n!="d1"} for k,v in R.items()}; errs={k:v for k,v in errs.items() if v}
 print("ERRORS" if errs else "STEP_OK", json.dumps(errs)[:1500], sum(len(v["d90"][0]) for v in R.values()))
 '''
 
